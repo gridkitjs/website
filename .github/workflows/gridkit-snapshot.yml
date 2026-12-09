@@ -53,9 +53,10 @@ jobs:
           cache: npm
 
       # Through env, never interpolated into the script: the payload is
-      # untrusted input until the script has validated it. While a release
-      # pull request is open, the script reports no change, so the snapshot
-      # is skipped and the release's versions stay on `development`.
+      # untrusted input until the script has validated it. Packages
+      # package.json doesn't depend on are logged and left out. While a
+      # release pull request is open, the script reports no change, so the
+      # snapshot is skipped and the release's versions stay on `development`.
       - name: Read the payload
         id: payload
         env:
