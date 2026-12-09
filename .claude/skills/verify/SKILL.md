@@ -15,7 +15,7 @@ finding a failure there. What each one enforces is under
 From the repo root, in this order. Each step stops the chain on failure:
 
 ```bash
-npm run format:check && npm run lint && npx tsc --noEmit && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test "lib/**/*.test.ts" && npm run build
+npm run format:check && npm run lint && npx tsc --noEmit && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test "lib/**/*.test.ts" "scripts/**/*.test.mjs" && npm run build
 ```
 
 `npm run build` needs `GITHUB_TOKEN` in `.env` (see
