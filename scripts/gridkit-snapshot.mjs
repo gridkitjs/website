@@ -23,6 +23,7 @@ import { appendSummary, writeActionsFile } from "./lib/github-actions.mjs";
 import {
   PayloadError,
   installedGridkitVersions,
+  logIgnored,
   parseSnapshotPayload,
 } from "./lib/gridkit-payload.mjs";
 import { openReleasePullRequest } from "./lib/release-pull-request.mjs";
@@ -32,10 +33,12 @@ const installed = await installedGridkitVersions();
 /** @type {import("./lib/gridkit-payload.mjs").SnapshotPayload} */
 let payload;
 try {
-  payload = parseSnapshotPayload(
+  const parsed = parseSnapshotPayload(
     process.env.GRIDKIT_PAYLOAD ?? "",
     Object.keys(installed),
   );
+  payload = parsed.payload;
+  logIgnored(parsed.ignored);
 } catch (error) {
   if (!(error instanceof PayloadError)) throw error;
   console.error(error.message);

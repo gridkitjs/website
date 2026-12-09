@@ -76,17 +76,19 @@ only through the release pull request a bot opens when gridkit releases,
 which also moves the docs pin in `gridkit.json`, so production's packages
 and docs change together; on `development`, a bot installs gridkit's `dev`
 snapshots (see [Channels](#channels)). On `0.x` a caret range never crosses
-a minor, so `npm update` leaves them where they are. When `gridkit` ships a
-new published package, add it to `package.json` by hand once: the release
-payload names every package, and the release workflow refuses one it
-doesn't depend on.
+a minor, so `npm update` leaves them where they are. gridkit's release and
+snapshot payloads name every package it publishes; the bots install only
+the ones `package.json` depends on and name the rest as ignored in the
+run's log. To start using a newly published package, add it to
+`package.json` by hand once; from then on the bots move it, and a payload
+that lacks it is refused.
 
 ## Standards
 
 CI-equivalent local check, in order:
 
 ```bash
-npm run format:check && npm run lint && npx tsc --noEmit && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test "lib/**/*.test.ts" && npm run build
+npm run format:check && npm run lint && npx tsc --noEmit && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test "lib/**/*.test.ts" "scripts/**/*.test.mjs" && npm run build
 ```
 
 The `ci` job in `.github/workflows/ci.yml` runs this same sequence on every
@@ -119,10 +121,11 @@ Vercel still builds the previews and production on its own.
   reaching for `any` or a non-null assertion.
 - **ESLint** — `eslint-config-next`'s core-web-vitals + typescript configs.
   Fix the code rather than adding disable comments.
-- **Tests** — unit tests sit beside their module as `*.test.ts` and run on
-  Node's own test runner, with no dependencies; so far only
-  `lib/theme-builder/` has them. Node strips the types itself, so a tested
-  module imports only relative paths, ending in `.ts`
+- **Tests** — unit tests sit beside their module as `*.test.ts` (under
+  `scripts/`, `*.test.mjs`) and run on Node's own test runner, with no
+  dependencies; so far only `lib/theme-builder/` and
+  `scripts/lib/gridkit-payload.mjs` have them. Node strips the types itself,
+  so a tested module imports only relative paths, ending in `.ts`
   (`allowImportingTsExtensions` in `tsconfig.json`), never the `@/` alias.
 - **Prettier** — double quotes, semicolons, 2-space indent, trailing commas,
   80 columns, `prettier-plugin-tailwindcss` (class names get reordered
@@ -215,7 +218,9 @@ feedback").
   payload of the event's shape, versions from
   `npm view @gridkitjs/<pkg> dist-tags` (the `dev` tag):
   `{"sha": "<40-character gridkit commit>", "versions": {"@gridkitjs/core": "0.0.0-dev-…", "@gridkitjs/dom": "…", "@gridkitjs/react": "…", "@gridkitjs/theme-tailwind": "…", "@gridkitjs/theme-css": "…", "@gridkitjs/export-xlsx": "…"}, "manifestRef": "docs-meta-next"}`.
-  It skips when those versions are already installed.
+  It needs a version for every `@gridkitjs/*` package `package.json`
+  depends on, ignores (and logs) any other, and skips when those versions
+  are already installed.
 - next.gridkitjs.com is built with `SITE_CHANNEL=next`, which keeps it out
   of search engines and shows a preview banner (see
   [lib/seo/AGENTS.md](lib/seo/AGENTS.md#the-next-channel)).
@@ -229,8 +234,10 @@ above, and never waits for one.
 1. gridkit publishes a release and its docs, then sends `gridkit-release`
    with every package's released version and the `docs-meta` commit
    holding their docs (`manifestSha`).
-2. `gridkit-release.yml` ("Gridkit release") installs those versions on
-   `development` as caret ranges, replacing the snapshots' exact pins,
+2. `gridkit-release.yml` ("Gridkit release") installs the versions of the
+   packages `package.json` depends on, and logs the rest as ignored. It
+   installs them on `development` as caret ranges, replacing the snapshots'
+   exact pins,
    writes `manifestSha` into `gridkit.json`, and commits
    `chore(deps): ship gridkit <versions>` as the release bot.
 3. It runs the site checks against the pin, as CI does on a pull request
@@ -257,7 +264,8 @@ auto-merge on.
 request, run "Gridkit release" from the Actions tab with the payload from
 the pull request's description:
 `{"sha": "<40-character gridkit commit>", "versions": {"@gridkitjs/core": "0.15.0", …one per package}, "manifestSha": "<40-character docs-meta commit>"}`.
-Versions must be releases; it refuses a prerelease. What is already on
+It refuses the payload when it lacks a package `package.json` depends on,
+or gives one a prerelease. What is already on
 `development` it leaves alone, and with nothing on `development` that
 `main` lacks it opens no pull request.
 

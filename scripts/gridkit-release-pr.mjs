@@ -112,10 +112,10 @@ const dryRun = options["dry-run"];
 /** @type {import("./lib/gridkit-payload.mjs").ReleasePayload} */
 let payload;
 try {
-  payload = parseReleasePayload(
+  ({ payload } = parseReleasePayload(
     process.env.GRIDKIT_PAYLOAD ?? "",
     Object.keys(await gridkitDependencies()),
-  );
+  ));
 } catch (error) {
   if (!(error instanceof PayloadError)) throw error;
   console.error(error.message);

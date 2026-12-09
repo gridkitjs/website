@@ -26,6 +26,7 @@ import { appendSummary, writeActionsFile } from "./lib/github-actions.mjs";
 import {
   PayloadError,
   gridkitDependencies,
+  logIgnored,
   parseReleasePayload,
 } from "./lib/gridkit-payload.mjs";
 
@@ -42,10 +43,12 @@ const dependencies = await gridkitDependencies();
 /** @type {import("./lib/gridkit-payload.mjs").ReleasePayload} */
 let payload;
 try {
-  payload = parseReleasePayload(
+  const parsed = parseReleasePayload(
     process.env.GRIDKIT_PAYLOAD ?? "",
     Object.keys(dependencies),
   );
+  payload = parsed.payload;
+  logIgnored(parsed.ignored);
 } catch (error) {
   if (!(error instanceof PayloadError)) throw error;
   console.error(error.message);

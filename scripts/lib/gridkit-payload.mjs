@@ -18,8 +18,8 @@ const RELEASE = /^\d+\.\d+\.\d+$/;
  * @typedef {object} SnapshotPayload `gridkit-snapshot`: a `dev` snapshot was
  *   published.
  * @property {string} sha The gridkit commit the snapshot was built from.
- * @property {Record<string, string>} versions Every package name, mapped to
- *   the exact version to install.
+ * @property {Record<string, string>} versions Each package this site
+ *   installs, mapped to the exact version to install.
  * @property {string} manifestRef The gridkit branch holding the docs manifest
  *   that matches the snapshot, `docs-meta-next`.
  */
@@ -28,8 +28,9 @@ const RELEASE = /^\d+\.\d+\.\d+$/;
  * @typedef {object} ReleasePayload `gridkit-release`: a release and its docs
  *   were published.
  * @property {string} sha The gridkit commit the release was cut from.
- * @property {Record<string, string>} versions Every package name, mapped to
- *   its released version, whether or not this release changed it.
+ * @property {Record<string, string>} versions Each package this site
+ *   installs, mapped to its released version, whether or not this release
+ *   changed it.
  * @property {string} manifestSha The `docs-meta` commit holding the docs for
  *   those versions, for `gridkit.json`.
  */
@@ -39,6 +40,15 @@ const RELEASE = /^\d+\.\d+\.\d+$/;
  * @property {string} range The range `package.json` declares.
  * @property {string | undefined} installed The version `package-lock.json`
  *   installs.
+ */
+
+/**
+ * @template T
+ * @typedef {object} Parsed
+ * @property {T} payload The payload, its `versions` cut down to the packages
+ *   this site installs.
+ * @property {string[]} ignored The packages the event named that
+ *   `package.json` doesn't depend on.
  */
 
 /** A payload this repo can't act on; its message lists every problem. */
@@ -93,38 +103,46 @@ export async function installedGridkitVersions() {
 }
 
 /**
- * Checks `versions` names exactly the packages this site installs, each with
- * a version `rule.format` accepts.
+ * Checks `versions` names every package this site installs, each with a
+ * version `rule.format` accepts, and keeps only those. gridkit's payloads
+ * name every package it publishes, including ones this site doesn't install;
+ * those are left out unchecked and returned as `ignored`.
  *
  * @param {unknown} versions
  * @param {string[]} expected The `@gridkitjs/*` dependency names.
  * @param {string[]} problems Collects what's wrong.
  * @param {{ format: RegExp, kind: string }} rule What a version must match,
  *   and what to call it in a problem.
+ * @returns {{ kept: Record<string, string>, ignored: string[] }}
  */
 function checkVersions(versions, expected, problems, rule) {
+  /** @type {Record<string, string>} */
+  const kept = {};
+  /** @type {string[]} */
+  const ignored = [];
   if (
     typeof versions !== "object" ||
     versions === null ||
     Array.isArray(versions)
   ) {
     problems.push("versions must be an object of package names to versions");
-    return;
+    return { kept, ignored };
   }
   for (const name of expected) {
     if (!(name in versions)) problems.push(`versions lacks ${name}`);
   }
   for (const [name, version] of Object.entries(versions)) {
     if (!expected.includes(name)) {
-      problems.push(
-        `versions names ${name}, which package.json doesn't depend on`,
-      );
+      ignored.push(name);
     } else if (typeof version !== "string" || !rule.format.test(version)) {
       problems.push(
         `versions.${name} must be ${rule.kind}, got ${JSON.stringify(version)}`,
       );
+    } else {
+      kept[name] = version;
     }
   }
+  return { kept, ignored };
 }
 
 /**
@@ -181,16 +199,15 @@ function throwProblems(problems) {
  *
  * @param {string} text The payload as JSON.
  * @param {string[]} expected The `@gridkitjs/*` dependency names.
- * @returns {SnapshotPayload}
+ * @returns {Parsed<SnapshotPayload>}
  * @throws {PayloadError}
  */
 export function parseSnapshotPayload(text, expected) {
-  const payload = parseObject(text);
   /** @type {string[]} */
   const problems = [];
-  const { sha, versions, manifestRef } = payload;
+  const { sha, versions, manifestRef } = parseObject(text);
   checkSha("sha", sha, problems);
-  checkVersions(versions, expected, problems, {
+  const { kept, ignored } = checkVersions(versions, expected, problems, {
     format: VERSION,
     kind: "an exact version",
   });
@@ -200,29 +217,56 @@ export function parseSnapshotPayload(text, expected) {
     );
   }
   throwProblems(problems);
-  return /** @type {SnapshotPayload} */ (payload);
+  return {
+    payload: /** @type {SnapshotPayload} */ ({
+      sha,
+      versions: kept,
+      manifestRef,
+    }),
+    ignored,
+  };
 }
 
 /**
  * Parses and validates a `gridkit-release` payload. Production takes releases
- * only, so a prerelease version is a problem.
+ * only, so a prerelease version of a package this site installs is a problem.
  *
  * @param {string} text The payload as JSON.
  * @param {string[]} expected The `@gridkitjs/*` dependency names.
- * @returns {ReleasePayload}
+ * @returns {Parsed<ReleasePayload>}
  * @throws {PayloadError}
  */
 export function parseReleasePayload(text, expected) {
-  const payload = parseObject(text);
   /** @type {string[]} */
   const problems = [];
-  const { sha, versions, manifestSha } = payload;
+  const { sha, versions, manifestSha } = parseObject(text);
   checkSha("sha", sha, problems);
-  checkVersions(versions, expected, problems, {
+  const { kept, ignored } = checkVersions(versions, expected, problems, {
     format: RELEASE,
     kind: "a release (major.minor.patch, no prerelease)",
   });
   checkSha("manifestSha", manifestSha, problems);
   throwProblems(problems);
-  return /** @type {ReleasePayload} */ (payload);
+  return {
+    payload: /** @type {ReleasePayload} */ ({
+      sha,
+      versions: kept,
+      manifestSha,
+    }),
+    ignored,
+  };
+}
+
+/**
+ * Names, once in the workflow's log, the packages a payload named that this
+ * site doesn't install. Prints nothing when there are none.
+ *
+ * @param {string[]} ignored
+ */
+export function logIgnored(ignored) {
+  if (ignored.length > 0) {
+    console.log(
+      `Ignored, as package.json doesn't depend on them: ${ignored.join(", ")}`,
+    );
+  }
 }

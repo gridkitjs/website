@@ -46,7 +46,7 @@ runs:
     # `type`, so without the flag Node warns that it detected ESM.
     - id: test
       shell: bash
-      run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test "lib/**/*.test.ts"
+      run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test "lib/**/*.test.ts" "scripts/**/*.test.mjs"
 
     # The log is kept for the route check below, and `pipefail` keeps a failed
     # build from being hidden by `tee`.

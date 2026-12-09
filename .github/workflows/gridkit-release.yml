@@ -65,6 +65,7 @@ jobs:
           cache: npm
 
       # Validates the payload and writes its manifestSha into gridkit.json.
+      # Packages package.json doesn't depend on are logged and left out.
       - name: Read the payload
         id: payload
         run: node scripts/gridkit-release.mjs
