@@ -98,11 +98,17 @@ section.
 ## Versions and dates
 
 - Package versions and release dates come from the npm registry, not the
-  manifest: `lib/packages/npm.ts` fetches
+  manifest: `lib/packages/npm.ts` reads
   `registry.npmjs.org/@gridkitjs/<pkg>` for each package in `PACKAGES`
-  (one request each, no auth), tagged `pkg-freshness` with a 1-hour fallback, for the changelog
-  pages, the changelog index and the docs sidebar. A registry failure is
-  logged and the page renders without the version rather than failing.
+  (one request each, no auth) for the changelog pages, the changelog
+  index, the docs sidebar and the home page. Versions move with deploys:
+  production's with the release pull request, the next site's with every
+  snapshot. Each document is read once per server process, with
+  `node:https` rather than `fetch`, because Next's fetch cache outlives a
+  build (on Vercel, a deployment too): cached without expiry, a release
+  would never show; with an expiry, every page reading it would regenerate
+  on that interval. A registry failure is logged and the page renders
+  without the version rather than failing; the next page retries it.
 - `main` takes released `@gridkitjs/*` versions only, as caret ranges,
   through the release pull request; the `development` branch, behind
   next.gridkitjs.com, tracks the `dev` snapshots, which
