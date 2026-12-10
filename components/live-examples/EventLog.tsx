@@ -18,13 +18,18 @@ export function useEventLog(limit = 6) {
   return { entries, record };
 }
 
-export function EventLog({ entries }: { entries: readonly string[] }) {
+export function EventLog({
+  entries,
+  emptyText = "Interact with the grid above to see its callbacks fire.",
+}: {
+  entries: readonly string[];
+  /** What the log says before anything has fired. */
+  emptyText?: string;
+}) {
   return (
     <ol className="border-site-line rounded-site mt-4 min-h-24 space-y-1 border p-3 text-xs">
       {entries.length === 0 ? (
-        <li className="text-site-ink-muted">
-          Interact with the grid above to see its callbacks fire.
-        </li>
+        <li className="text-site-ink-muted">{emptyText}</li>
       ) : (
         entries.map((entry, index) => (
           <li key={`${entry}-${String(index)}`}>
