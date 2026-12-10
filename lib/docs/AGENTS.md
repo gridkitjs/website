@@ -33,14 +33,14 @@ section.
   commit. The build logs the source it read
   (`[docs] Reading docs-manifest.json at <ref>`), once per worker.
 
-- The fetch goes through Next's `fetch` cache, tagged `docs-content`. At a
-  commit SHA it is cached without expiry, since that content can't change
-  and a new pin is a new URL; at a branch it has a 1-hour time-based
-  fallback. The API isn't behind a CDN, unlike raw.githubusercontent.com,
-  so a refetch right after a push can't cache the previous revision. The
-  docs tree, the changelog and the footer's "Docs synced" line all read
-  it. `cacheComponents` is off, so this is the `fetch`-cache model, not
-  `use cache`.
+- The fetch goes through Next's `fetch` cache. At a commit SHA it is cached
+  without expiry or tag, since that content can't change and a new pin is a
+  new URL; at a branch it is tagged `docs-content`, with a 1-hour
+  time-based fallback. The API isn't behind a CDN, unlike
+  raw.githubusercontent.com, so a refetch right after a push can't cache
+  the previous revision. The docs tree, the changelog and the footer's
+  "Docs synced" line all read it. `cacheComponents` is off, so this is the
+  `fetch`-cache model, not `use cache`.
 - The manifest is an index, `schemaVersion` 2: it leaves every page and
   changelog body out, unless gridkit built it with `--inline-bodies`, and
   gives each its `blobSha`. `getDocsManifest()` returns it with every body
@@ -52,11 +52,10 @@ section.
   at a time per process, under GitHub's limit on concurrent requests),
   strips a page's frontmatter as gridkit's builder does, and keeps a
   changelog whole. A blob SHA is the hash of its content, so each body is
-  cached without expiry: a cold build fetches about 160 blobs, and later
-  renders read them from the cache. They carry the `docs-content` tag too,
-  so the webhook below drops them with the manifest and they are fetched
-  again once. Any other `schemaVersion` is logged as an error and falls
-  back to the per-file path below.
+  cached without expiry or tag: a cold build fetches about 160 blobs, later
+  renders read them from the cache, and after the webhook below only a body
+  whose SHA changed is fetched again. Any other `schemaVersion` is logged
+  as an error and falls back to the per-file path below.
 
 - While no manifest is published (a 404), `lib/docs/source.ts` and
   `lib/changelog/source.ts` fall back, with a logged warning, to the old

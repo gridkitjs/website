@@ -210,8 +210,9 @@ export async function getDocsSync(): Promise<DocsSync | null> {
  * The published docs manifest, or `null` when there is none yet (or it's a
  * schema this site can't read), in which case callers fall back to fetching
  * files one by one. Memoized per request so the docs tree, the changelog and
- * the footer parse it once; across requests the manifest and the bodies the
- * index leaves out are cached by `fetchFileFromApi` and `fetchBlob` under
- * `DOCS_CACHE_TAG`, which the revalidation webhook busts.
+ * the footer parse it once; across requests `fetchFileFromApi` caches the
+ * manifest (at a branch under `DOCS_CACHE_TAG`, which the revalidation
+ * webhook busts) and `fetchBlob` the bodies the index leaves out, by blob
+ * SHA, so a new manifest refetches only the bodies that changed.
  */
 export const getDocsManifest = cache(loadDocsManifest);
