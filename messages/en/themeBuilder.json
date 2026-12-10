@@ -145,6 +145,11 @@
       "install": "Install {pkg}.",
       "import": "Save {file} beside your CSS entry, and import it after the theme's stylesheet."
     },
+    "scope": "What your app shows",
+    "scopes": {
+      "grid": "Grid and forms",
+      "forms": "Forms only"
+    },
     "flavour": "Your project's styles",
     "flavours": {
       "tailwind": "Tailwind",

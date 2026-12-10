@@ -13,14 +13,22 @@ import type {
 import { THEME_FILE_NAME } from "@/lib/theme-builder/css";
 import type { Token } from "@/lib/theme-builder/manifest";
 import type { Preset } from "@/lib/theme-builder/package";
+import {
+  FLAVOURS,
+  STYLESHEETS,
+  type Flavour,
+  type StylesheetScope,
+} from "@/lib/theme-builder/stylesheets";
 import type { Theme } from "@/lib/theme-builder/theme";
 import { ContrastIssues } from "./ContrastIssues";
 import { ImportForm } from "./ImportForm";
-import { FLAVOURS, InstallSteps, type Flavour } from "./InstallSteps";
+import { InstallSteps } from "./InstallSteps";
 import { SegmentedControl } from "./SegmentedControl";
 import { confirmReplace, usePresets } from "./usePresets";
 
 const FLAVOUR_OPTIONS = Object.keys(FLAVOURS) as Flavour[];
+
+const SCOPE_OPTIONS = Object.keys(STYLESHEETS) as StylesheetScope[];
 
 interface OutputPanelProps {
   tokens: readonly Token[];
@@ -38,7 +46,8 @@ interface OutputPanelProps {
 /**
  * The theme file: how its contrast checks stand, the file itself to copy
  * or download, a way to load one back in, and the steps that put it on
- * top of either of the theme's stylesheets.
+ * top of the theme's stylesheet, from either package, for an app with the
+ * grid or with forms alone.
  */
 export function OutputPanel({
   tokens,
@@ -53,6 +62,7 @@ export function OutputPanel({
   const t = useTranslations("themeBuilder.output");
   const { current } = usePresets(presets, tokens, theme);
   const [flavour, setFlavour] = useState<Flavour>("tailwind");
+  const [scope, setScope] = useState<StylesheetScope>("grid");
   const [importing, setImporting] = useState(false);
   /** What the last import left out, once one has loaded. */
   const [ignored, setIgnored] = useState<readonly string[]>();
@@ -135,17 +145,28 @@ export function OutputPanel({
           <h3 className="text-site-ink text-sm font-semibold">
             {t("steps.heading")}
           </h3>
-          <SegmentedControl
-            label={t("flavour")}
-            options={FLAVOUR_OPTIONS.map((option) => ({
-              value: option,
-              label: t(`flavours.${option}`),
-            }))}
-            value={flavour}
-            onChange={setFlavour}
-          />
+          <div className="flex flex-wrap gap-2">
+            <SegmentedControl
+              label={t("scope")}
+              options={SCOPE_OPTIONS.map((option) => ({
+                value: option,
+                label: t(`scopes.${option}`),
+              }))}
+              value={scope}
+              onChange={setScope}
+            />
+            <SegmentedControl
+              label={t("flavour")}
+              options={FLAVOUR_OPTIONS.map((option) => ({
+                value: option,
+                label: t(`flavours.${option}`),
+              }))}
+              value={flavour}
+              onChange={setFlavour}
+            />
+          </div>
         </div>
-        <InstallSteps flavour={flavour} />
+        <InstallSteps flavour={flavour} scope={scope} />
       </div>
     </section>
   );

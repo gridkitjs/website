@@ -170,8 +170,10 @@ export function themeToCss(
   return [
     "/*",
     " * GridKit theme, made with the theme builder from the tokens of",
-    ` * @gridkitjs/theme-tailwind ${version}. Load it after the theme's`,
-    " * stylesheet, from @gridkitjs/theme-tailwind or @gridkitjs/theme-css.",
+    ` * @gridkitjs/theme-tailwind ${version}. It styles the grid and the forms`,
+    " * inputs. Load it after the theme's stylesheet, from",
+    " * @gridkitjs/theme-tailwind or @gridkitjs/theme-css: styles.css, or",
+    " * forms.css in an app with forms and no grid.",
     " *",
     " * Open it in the builder:",
     ` * ${hash === "" ? pageUrl : `${pageUrl}#${hash}`}`,
