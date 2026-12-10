@@ -1,3 +1,4 @@
+import type { PackageCategory } from "@/lib/packages";
 import type { DocSectionNode } from "./source";
 
 /** A page as the sidebar needs it: no body, so none reaches the client. */
@@ -16,6 +17,7 @@ export interface DocsNavGroup {
 export interface DocsNavSection {
   /** Also the section's open-state key, e.g. "react". */
   slug: string;
+  category: PackageCategory;
   title: string;
   pages: DocsNavPage[];
   groups: DocsNavGroup[];
@@ -29,6 +31,7 @@ function toNavPage({ slug, title }: DocsNavPage): DocsNavPage {
 export function toDocsNav(sections: DocSectionNode[]): DocsNavSection[] {
   return sections.map((section) => ({
     slug: section.slug,
+    category: section.category,
     title: section.title,
     pages: section.pages.map(toNavPage),
     groups: section.groups.map((group) => ({

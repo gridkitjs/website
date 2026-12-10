@@ -11,8 +11,8 @@ const featureCount = FEATURE_GROUPS.reduce(
 
 /**
  * Every shipped feature as a hairline lattice, one column per group, each
- * label linking to its doc page. Below `lg` the columns wrap, and stack to
- * one per row on a phone, each under its own heading.
+ * label linking to its doc page. The columns wrap three to a row, two below
+ * `lg`, and stack to one per row on a phone, each under its own heading.
  */
 export async function FeatureMatrix() {
   const t = await getTranslations("home.features");
@@ -49,7 +49,7 @@ export async function FeatureMatrix() {
             grid overhangs the frame by 1px on those sides, so the outermost
             column and row borders are clipped under the frame's own. */}
         <div className="border-site-line rounded-site mt-10 overflow-hidden border">
-          <div className="-mr-px -mb-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="-mr-px -mb-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURE_GROUPS.map((group) => (
               <div
                 key={group.key}

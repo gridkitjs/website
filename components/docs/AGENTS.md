@@ -20,3 +20,14 @@ the current page's section and group open; the stored set applies after
 hydration. `SidebarSection` and `SidebarGroup` in `components/docs/` are
 the disclosure pieces every sidebar, the changelog's included, is built
 from.
+
+## Categories
+
+The docs and changelog sidebars list their packages under a heading per
+part of GridKit,
+"Grid" then "Forms": each package's `category` in `lib/packages.ts`,
+in `PACKAGE_CATEGORIES` order, split by `groupByCategory`. A heading is a
+`SidebarCategory`, a labelled group, so the tab order and a screen reader
+meet the packages under it. Its label is `common.packageCategories`; a new
+category needs a label there. Nothing in a component tests a package's
+name to place it.

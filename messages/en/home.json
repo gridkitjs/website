@@ -17,14 +17,15 @@
   },
   "features": {
     "eyebrow": "Features",
-    "title": "Everything the grid does today",
+    "title": "Everything GridKit does today",
     "subtitle": "<number>{count}</number> shipped features, each linked to the page that documents it.",
     "groups": {
       "columns": "Columns",
       "rows": "Rows",
       "selection": "Selection",
       "data": "Data",
-      "integration": "Integration"
+      "integration": "Integration",
+      "forms": "Forms"
     },
     "items": {
       "definitions": "Definitions and inference",
@@ -58,7 +59,16 @@
       "viewPipeline": "View pipeline",
       "localization": "Localization",
       "theming": "Theming and dark mode",
-      "dom": "DOM behaviours"
+      "dom": "DOM behaviours",
+      "formText": "Text, search and masked inputs",
+      "formNumbers": "Numbers, amounts and percents",
+      "formDates": "Dates, times and ranges",
+      "formChoices": "Selects, tags and tree selects",
+      "formLookup": "Lookup with a grid picker",
+      "formEvents": "Input, change and commit events",
+      "formValidation": "Validation and messages",
+      "formTheming": "Themed like the grid",
+      "formLibraries": "react-hook-form and TanStack Form"
     }
   },
   "headless": {
@@ -74,16 +84,22 @@
     }
   },
   "packages": {
-    "title": "Five packages, one grid",
-    "subtitle": "Install only the layers you use. The core has no framework or styling dependency.",
+    "title": "The grid and its forms, in layers",
+    "subtitle": "Install only the layers you use. Each core has no framework or styling dependency, and the form inputs work with or without the grid.",
     "npmLabel": "{name} on npm",
     "roles": {
       "react": "The DataGrid component: draws the core and attaches the browser behaviours.",
       "core": "Framework-agnostic grid logic: state, view, actions and export, tested without a DOM.",
       "dom": "Browser behaviours any renderer reuses: gestures, focus, observers and overlays.",
-      "theme-tailwind": "The grid stylesheet: palette tokens, dark mode and the styles for every part.",
-      "theme-css": "The grid stylesheet in plain CSS, for apps without Tailwind: palette tokens, dark mode and every part's styles.",
-      "export-xlsx": "An Excel writer for the export menu, with typed cells and grouped outlines."
+      "theme-tailwind": "The stylesheet for the grid and the form inputs: palette tokens, dark mode and the styles for every part.",
+      "theme-css": "The same stylesheet in plain CSS, for apps without Tailwind: palette tokens, dark mode and every part's styles.",
+      "export-xlsx": "An Excel writer for the export menu, with typed cells and grouped outlines.",
+      "forms": "Form inputs and form structure for React, themed like the grid: text, numbers, dates, ranges and choices.",
+      "forms-core": "Framework-free form-input logic: values, events, parsing, validation and messages, tested without a DOM.",
+      "forms-dom": "Browser behaviours for form inputs: text entry, stepping, toggles, list boxes and Enter navigation.",
+      "forms-lookup": "The lookup input: a typed code resolved to a record, with a grid to pick from.",
+      "forms-react-hook-form": "Binds the form inputs to react-hook-form.",
+      "forms-tanstack-form": "Binds the form inputs to TanStack Form."
     }
   },
   "story": {

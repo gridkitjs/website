@@ -38,6 +38,29 @@ function DisclosureButton({
   );
 }
 
+interface SidebarCategoryProps {
+  /** The heading's `id`, which names the group for assistive tech. */
+  id: string;
+  title: string;
+  /** The category's packages, each a `SidebarSection`. */
+  children: ReactNode;
+}
+
+/** A part of GridKit in the sidebar, e.g. "Forms", heading its packages. */
+export function SidebarCategory({ id, title, children }: SidebarCategoryProps) {
+  return (
+    <div role="group" aria-labelledby={id}>
+      <p
+        id={id}
+        className="text-site-ink border-site-line border-b pb-2 text-sm font-semibold"
+      >
+        {title}
+      </p>
+      <div className="mt-4 space-y-6">{children}</div>
+    </div>
+  );
+}
+
 interface SidebarSectionProps {
   /** The section label, a link to the section root. */
   heading: ReactNode;

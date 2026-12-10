@@ -12,6 +12,12 @@ export const siteConfig = {
     themeTailwind: "https://www.npmjs.com/package/@gridkitjs/theme-tailwind",
     themeCss: "https://www.npmjs.com/package/@gridkitjs/theme-css",
     exportXlsx: "https://www.npmjs.com/package/@gridkitjs/export-xlsx",
+    forms: "https://www.npmjs.com/package/@gridkitjs/forms",
+    formsLookup: "https://www.npmjs.com/package/@gridkitjs/forms-lookup",
+    formsReactHookForm:
+      "https://www.npmjs.com/package/@gridkitjs/forms-react-hook-form",
+    formsTanstackForm:
+      "https://www.npmjs.com/package/@gridkitjs/forms-tanstack-form",
   },
   author: {
     name: "Blagoja Blazhevski",
