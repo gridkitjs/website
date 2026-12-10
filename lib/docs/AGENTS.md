@@ -47,11 +47,12 @@ section.
   in place, so the docs tree, the changelog and the search index read
   `body` however it got there.
 
-  The loader fetches the missing bodies in parallel through `fetchBlob`
-  (`lib/docs/github.ts`: GitHub's blobs API with the raw media type),
+  The loader fetches the missing bodies through `fetchBlob`
+  (`lib/docs/github.ts`: GitHub's blobs API with the raw media type, a few
+  at a time per process, under GitHub's limit on concurrent requests),
   strips a page's frontmatter as gridkit's builder does, and keeps a
   changelog whole. A blob SHA is the hash of its content, so each body is
-  cached without expiry: a cold build fetches about 65 blobs, and later
+  cached without expiry: a cold build fetches about 160 blobs, and later
   renders read them from the cache. They carry the `docs-content` tag too,
   so the webhook below drops them with the manifest and they are fetched
   again once. Any other `schemaVersion` is logged as an error and falls
