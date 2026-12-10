@@ -20,6 +20,18 @@ export async function SiteFooter() {
     { name: "@gridkitjs/theme-tailwind", href: siteConfig.npm.themeTailwind },
     { name: "@gridkitjs/theme-css", href: siteConfig.npm.themeCss },
     { name: "@gridkitjs/export-xlsx", href: siteConfig.npm.exportXlsx },
+    // The forms packages an app installs; forms-core and forms-dom come
+    // with them.
+    { name: "@gridkitjs/forms", href: siteConfig.npm.forms },
+    { name: "@gridkitjs/forms-lookup", href: siteConfig.npm.formsLookup },
+    {
+      name: "@gridkitjs/forms-react-hook-form",
+      href: siteConfig.npm.formsReactHookForm,
+    },
+    {
+      name: "@gridkitjs/forms-tanstack-form",
+      href: siteConfig.npm.formsTanstackForm,
+    },
   ];
 
   return (
