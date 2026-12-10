@@ -99,7 +99,7 @@
       "target": "Contrast",
       "AA": "AA",
       "AAA": "AAA",
-      "issue": "{side}: {text} on {background} is {ratio}:1, under {minimum}:1."
+      "issue": "{side}: {foreground} on {background} is {ratio}:1, under {minimum}:1."
     },
     "fields": {
       "light": "Light",

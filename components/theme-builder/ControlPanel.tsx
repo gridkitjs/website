@@ -124,7 +124,6 @@ export function ControlPanel({
                 onThemeChange={onThemeChange}
                 readColor={readColor}
                 issues={issues}
-                minimum={CONTRAST_LEVELS[level]}
               />
             )
           );

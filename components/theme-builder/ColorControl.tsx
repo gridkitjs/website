@@ -30,8 +30,6 @@ interface ColorControlProps {
   readColor: ColorReader;
   /** The contrast pairs this colour is part of that fall short. */
   issues: readonly ContrastIssue[];
-  /** The ratio the pairs fall short of. */
-  minimum: number;
   /** The ids of what labels and describes the token. */
   labelledBy: string;
   describedBy: string;
@@ -50,7 +48,6 @@ export function ColorControl({
   onChange,
   readColor,
   issues,
-  minimum,
   labelledBy,
   describedBy,
 }: ColorControlProps) {
@@ -144,9 +141,7 @@ export function ColorControl({
           />
         </div>
       )}
-      {issues.length > 0 && (
-        <ContrastIssues issues={issues} minimum={minimum} className="mt-2" />
-      )}
+      {issues.length > 0 && <ContrastIssues issues={issues} className="mt-2" />}
     </div>
   );
 }

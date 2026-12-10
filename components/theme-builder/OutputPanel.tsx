@@ -6,10 +6,9 @@ import { PlainCodeBlock } from "@/components/code/PlainCodeBlock";
 import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { CheckIcon } from "@/components/ui/icons";
-import {
-  CONTRAST_LEVELS,
-  type ContrastIssue,
-  type ContrastLevel,
+import type {
+  ContrastIssue,
+  ContrastLevel,
 } from "@/lib/theme-builder/contrast";
 import { THEME_FILE_NAME } from "@/lib/theme-builder/css";
 import type { Token } from "@/lib/theme-builder/manifest";
@@ -102,11 +101,7 @@ export function OutputPanel({
           <p className="text-site-warning text-xs font-medium">
             {t("contrast.fail", { count: issues.length, level })}
           </p>
-          <ContrastIssues
-            issues={issues}
-            minimum={CONTRAST_LEVELS[level]}
-            className="mt-1"
-          />
+          <ContrastIssues issues={issues} className="mt-1" />
         </div>
       )}
       {importing && (

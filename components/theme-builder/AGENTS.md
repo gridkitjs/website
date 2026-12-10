@@ -85,9 +85,9 @@ relative and end in `.ts`):
 | `hash.ts`     | The theme as a URL hash and back.                                                                                          |
 | `color.ts`    | oklch parsing and formatting, and WCAG contrast ratios.                                                                    |
 | `resolve.ts`  | A colour token's value with every token it reads written out.                                                              |
-| `contrast.ts` | The text and background pairs a theme must keep readable, and the ones that fall short.                                    |
+| `contrast.ts` | The pairs a theme must keep apart, text and graphics (icons, control edges), and the ones that fall short.                 |
 | `palette.ts`  | The palette helper's proposal from one accent.                                                                             |
 | `values.ts`   | Lengths with their unit, and the overlay shadow's geometry.                                                                |
 
 The contrast pairs and ratios are the ones gridkit's preset test holds its
-presets to; keep the two in step.
+presets to, the forms' pairs included; keep the two in step.

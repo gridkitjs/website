@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, test } from "node:test";
 import { parseOklch, type Oklch } from "./color.ts";
-import { CONTRAST_LEVELS, contrastIssues } from "./contrast.ts";
+import { contrastIssues } from "./contrast.ts";
 import { COLOR_SIDES, isColorToken } from "./manifest.ts";
 import { readThemePackage } from "./package.ts";
 import { ACCENT_TOKENS, proposePalette } from "./palette.ts";
@@ -60,9 +60,9 @@ describe("proposePalette", () => {
         assert.ok(proposal);
         const theme = { ...defaultTheme(tokens), ...proposal };
         problems.push(
-          ...contrastIssues(theme, tokens, CONTRAST_LEVELS.AA).map(
-            ({ side, text, background, ratio }) =>
-              `c ${chroma.toFixed(2)} h ${hue} ${side}: ${text} on ${background} ${ratio.toFixed(2)}`,
+          ...contrastIssues(theme, tokens, "AA").map(
+            ({ side, foreground, background, ratio }) =>
+              `c ${chroma.toFixed(2)} h ${hue} ${side}: ${foreground} on ${background} ${ratio.toFixed(2)}`,
           ),
         );
       }
