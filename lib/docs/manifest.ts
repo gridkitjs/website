@@ -155,7 +155,7 @@ async function loadDocsManifest(): Promise<DocsManifest | null> {
 }
 
 /**
- * The index with every body it leaves out fetched by blob SHA, all at once.
+ * The index with every body it leaves out fetched by blob SHA.
  * A page's blob is the whole `.mdx` file, so its frontmatter is stripped to
  * match an inlined body; a changelog's is kept whole.
  */

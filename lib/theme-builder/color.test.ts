@@ -109,7 +109,7 @@ describe("resolvedColor", () => {
     };
     assert.equal(
       resolvedColor(theme, tokens, "--gridkit-row-stripe-bg", "light"),
-      "color-mix(in oklch, oklch(0.6 0.17 255) 10%, oklch(0.21 0.01 250))",
+      "color-mix(in oklch, oklch(0.56 0.17 255) 10%, oklch(0.21 0.01 250))",
     );
   });
 

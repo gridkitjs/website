@@ -60,10 +60,10 @@ export function ColumnResizingExample() {
           borders="all"
           resizableColumns
           resizeMode={resizeMode}
-          onColumnResize={({ columnId, width, phase }) => {
+          onColumnSizingChange={({ columnId, width, phase }) => {
             if (phase === "end") {
               record(
-                `onColumnResize — ${columnId} to ${String(Math.round(width))}px`,
+                `onColumnSizingChange — ${columnId} to ${String(Math.round(width))}px`,
               );
             }
           }}

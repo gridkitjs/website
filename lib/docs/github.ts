@@ -152,19 +152,44 @@ export async function fetchFileFromApi(
 }
 
 /**
+ * At most this many blob requests are in flight per process. GitHub answers
+ * 403 to a token with more than 100 concurrent requests (its secondary rate
+ * limit), and `next build` loads the manifest in every page-data worker at
+ * once, so the cap is kept well under 100 divided by the worker count.
+ */
+const BLOB_CONCURRENCY = 4;
+let blobsInFlight = 0;
+const blobQueue: (() => void)[] = [];
+
+async function withBlobSlot<T>(task: () => Promise<T>): Promise<T> {
+  if (blobsInFlight >= BLOB_CONCURRENCY) {
+    await new Promise<void>((resolve) => blobQueue.push(resolve));
+  }
+  blobsInFlight++;
+  try {
+    return await task();
+  } finally {
+    blobsInFlight--;
+    blobQueue.shift()?.();
+  }
+}
+
+/**
  * The content of the git blob `sha` in the docs repo, through the blobs API
  * with the raw media type. A blob's SHA is the hash of its content, so it's
  * cached without expiry; it still carries `DOCS_CACHE_TAG`, like every other
  * fetch here.
  */
 export async function fetchBlob(sha: string): Promise<string> {
-  const res = await fetchFromGithub(
-    `https://api.github.com/repos/${OWNER}/${REPO}/git/blobs/${sha}`,
-    `blob ${sha}`,
-    "application/vnd.github.raw",
-    { immutable: true },
-  );
-  return res.text();
+  return withBlobSlot(async () => {
+    const res = await fetchFromGithub(
+      `https://api.github.com/repos/${OWNER}/${REPO}/git/blobs/${sha}`,
+      `blob ${sha}`,
+      "application/vnd.github.raw",
+      { immutable: true },
+    );
+    return res.text();
+  });
 }
 
 /** The GitHub URL for editing `repoPath` directly, e.g. via github.dev's web editor. */

@@ -129,8 +129,12 @@ body {
 }
 
 @layer base {
-  /* The grid draws its own ring inside cells; its selectors outrank this. */
-  :focus-visible {
+  /*
+   * At no specificity, so the grid and its forms inputs keep the focus
+   * styles they draw themselves, such as a text control that leaves the ring
+   * to its field.
+   */
+  :where(:focus-visible) {
     outline: 2px solid var(--site-focus-ring);
     outline-offset: 2px;
   }

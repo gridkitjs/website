@@ -99,8 +99,8 @@ export function ColumnChooserExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -148,42 +148,53 @@ const choices: readonly FilterChoice[] = [
   {
     label: "Text",
     // \`%\` is a wildcard: contains "7".
-    filter: [{ columnId: "Name", query: "%7%" }],
-    snippet: \`[{ columnId: "Name", query: "%7%" }]\`,
+    filter: [{ kind: "text", columnId: "Name", query: "%7%" }],
+    snippet: \`[{ kind: "text", columnId: "Name", query: "%7%" }]\`,
   },
   {
     label: "Value",
     // Strict equality, against a column whose type agrees with the value.
-    filter: [{ columnId: "Id", value: 12 }],
-    snippet: \`[{ columnId: "Id", value: 12 }]\`,
+    filter: [{ kind: "value", columnId: "Id", value: 12 }],
+    snippet: \`[{ kind: "value", columnId: "Id", value: 12 }]\`,
   },
   {
     label: "Operator",
-    filter: [{ columnId: "Amount", operator: "between", value: [500, 1000] }],
-    snippet: \`[{ columnId: "Amount", operator: "between", value: [500, 1000] }]\`,
+    filter: [
+      {
+        kind: "operator",
+        columnId: "Amount",
+        operator: "between",
+        value: [500, 1000],
+      },
+    ],
+    snippet: \`[{ kind: "operator", columnId: "Amount", operator: "between", value: [500, 1000] }]\`,
   },
   {
     label: "Predicate",
-    filter: [{ predicate: (_value, row) => row.Amount % 2 === 1 }],
-    snippet: \`[{ predicate: (_value, row) => row.Amount % 2 === 1 }]\`,
+    filter: [
+      { kind: "predicate", predicate: (_value, row) => row.Amount % 2 === 1 },
+    ],
+    snippet: \`[{ kind: "predicate", predicate: (_value, row) => row.Amount % 2 === 1 }]\`,
   },
   {
     label: "Group",
     // The top level always ANDs; a group is where OR comes in.
     filter: [
       {
+        kind: "group",
         combinator: "or",
         entries: [
-          { columnId: "Status", query: "Escalated" },
-          { columnId: "Region", query: "North" },
+          { kind: "text", columnId: "Status", query: "Escalated" },
+          { kind: "text", columnId: "Region", query: "North" },
         ],
       },
     ],
     snippet: \`[{
+  kind: "group",
   combinator: "or",
   entries: [
-    { columnId: "Status", query: "Escalated" },
-    { columnId: "Region", query: "North" },
+    { kind: "text", columnId: "Status", query: "Escalated" },
+    { kind: "text", columnId: "Region", query: "North" },
   ],
 }]\`,
   },
@@ -239,9 +250,9 @@ export function ColumnFilteringExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -296,8 +307,8 @@ export function ColumnReorderingExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -363,10 +374,10 @@ export function ColumnResizingExample() {
           borders="all"
           resizableColumns
           resizeMode={resizeMode}
-          onColumnResize={({ columnId, width, phase }) => {
+          onColumnSizingChange={({ columnId, width, phase }) => {
             if (phase === "end") {
               record(
-                \`onColumnResize — \${columnId} to \${String(Math.round(width))}px\`,
+                \`onColumnSizingChange — \${columnId} to \${String(Math.round(width))}px\`,
               );
             }
           }}
@@ -379,9 +390,9 @@ export function ColumnResizingExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -442,9 +453,9 @@ export function ColumnSortingExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -496,9 +507,9 @@ export function ColumnTemplatesExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -587,9 +598,9 @@ export function FilterMenuExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -664,8 +675,8 @@ export function ClipboardExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -754,9 +765,9 @@ export function ExportExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/export-xlsx": "^0.1.3",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/export-xlsx": "^0.1.9",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -857,8 +868,8 @@ export function StatePersistenceExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -969,8 +980,8 @@ export function ContextMenuExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1091,9 +1102,9 @@ export function DarkModeExample() {
 `,
     localFiles: ["cn.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       clsx: "^2.1.1",
       react: "19.2.4",
       "react-dom": "19.2.4",
@@ -1129,9 +1140,9 @@ export function DataGridBasicExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1218,9 +1229,9 @@ export function DataGridResizeReorderExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1259,10 +1270,10 @@ export function EventsShowcaseExample() {
         resizableColumns
         reorderableColumns
         selectable={{ rows: "multiple", columns: "multiple", cells: "single" }}
-        onColumnResize={({ columnId, width, phase }) => {
+        onColumnSizingChange={({ columnId, width, phase }) => {
           if (phase === "end") {
             record(
-              \`onColumnResize — \${columnId} to \${String(Math.round(width))}px\`,
+              \`onColumnSizingChange — \${columnId} to \${String(Math.round(width))}px\`,
             );
           }
         }}
@@ -1324,9 +1335,9 @@ export function EventsShowcaseExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1433,9 +1444,9 @@ export function ToolbarExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/export-xlsx": "^0.1.3",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/export-xlsx": "^0.1.9",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1524,9 +1535,9 @@ export function AggregatesExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1597,8 +1608,8 @@ export function InfiniteScrollExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1654,8 +1665,8 @@ export function PaginationExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1710,7 +1721,7 @@ export function RowGroupingExample() {
         }}
         onGroupExpansionChange={({ expansion }) => {
           record(
-            \`onGroupExpansionChange — \${String(expansion.length)} collapsed\`,
+            \`onGroupExpansionChange — \${expansion.mode}, \${String(expansion.except.length)} excepted\`,
           );
         }}
       />
@@ -1721,8 +1732,8 @@ export function RowGroupingExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1808,8 +1819,8 @@ export function RowVirtualizationExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1874,8 +1885,8 @@ export function CellSelectionExample() {
 `,
     localFiles: ["fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1928,8 +1939,8 @@ export function ColumnSelectionExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -1982,9 +1993,9 @@ export function CombinedSelectionExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/core": "^0.15.0",
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/core": "^0.21.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },
@@ -2076,8 +2087,8 @@ export function RowSelectionExample() {
 `,
     localFiles: ["EventLog.tsx", "fixtures.ts"],
     dependencies: {
-      "@gridkitjs/react": "^0.15.0",
-      "@gridkitjs/theme-tailwind": "^0.12.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
     },

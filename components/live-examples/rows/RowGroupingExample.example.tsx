@@ -49,7 +49,7 @@ export function RowGroupingExample() {
         }}
         onGroupExpansionChange={({ expansion }) => {
           record(
-            `onGroupExpansionChange — ${String(expansion.length)} collapsed`,
+            `onGroupExpansionChange — ${expansion.mode}, ${String(expansion.except.length)} excepted`,
           );
         }}
       />
