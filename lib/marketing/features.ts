@@ -79,4 +79,18 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       { key: "dom", slug: "dom" },
     ],
   },
+  {
+    key: "forms",
+    features: [
+      { key: "formText", slug: "forms/text-input" },
+      { key: "formNumbers", slug: "forms/number-input" },
+      { key: "formDates", slug: "forms/dates-and-times" },
+      { key: "formChoices", slug: "forms/choosing-a-choice-input" },
+      { key: "formLookup", slug: "forms-lookup" },
+      { key: "formEvents", slug: "forms/events" },
+      { key: "formValidation", slug: "forms-core/validation" },
+      { key: "formTheming", slug: "theme-tailwind/forms-class-names" },
+      { key: "formLibraries", slug: "forms/form-libraries" },
+    ],
+  },
 ];

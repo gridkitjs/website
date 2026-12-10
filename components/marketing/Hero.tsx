@@ -12,6 +12,9 @@ import { HeroGrid } from "./HeroGrid";
 
 const INSTALL_PACKAGES = "@gridkitjs/react @gridkitjs/theme-tailwind";
 
+// The hero sells the grid; the packages section lists the forms too.
+const GRID_PACKAGES = PACKAGES.filter((pkg) => pkg.category === "grid");
+
 // A rounded frame draws the lattice's outer edge and each cell its right and
 // bottom, so a short last row ends cleanly. The list overhangs the frame by
 // 1px on those sides, so the outermost cell borders sit under the frame's.
@@ -62,7 +65,7 @@ export async function Hero() {
       <Container className="pb-12 lg:pb-16">
         <div className="border-site-line rounded-site overflow-hidden border">
           <dl className="-mr-px -mb-px grid grid-cols-2 text-sm sm:grid-cols-4 lg:grid-cols-8">
-            {PACKAGES.map(({ slug }) => {
+            {GRID_PACKAGES.map(({ slug }) => {
               const release = releases[slug];
               return (
                 <div key={slug} className={statClassName}>

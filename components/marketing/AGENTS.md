@@ -13,6 +13,11 @@ A new section is a server component in this folder, shaped like
 in `page.tsx`, which already calls `setRequestLocale`. Build a card from the
 token utilities in the styling rule and it needs no `dark:` classes.
 
+`PackagesSection` lists every package in `lib/packages.ts` under its
+category ("Grid", "Forms"), with a role from `packages.roles` in
+`home.json`, so a package added there needs a role too. The hero's version
+strip shows the grid's packages only.
+
 Two of them need care:
 
 - **`HeroGrid`** is a live `DataGrid` (200 rows from `makeRows`, grouped
