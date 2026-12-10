@@ -123,8 +123,9 @@ Vercel still builds the previews and production on its own.
   Fix the code rather than adding disable comments.
 - **Tests** — unit tests sit beside their module as `*.test.ts` (under
   `scripts/`, `*.test.mjs`) and run on Node's own test runner, with no
-  dependencies; so far only `lib/theme-builder/` and
-  `scripts/lib/gridkit-payload.mjs` have them. Node strips the types itself,
+  dependencies; so far only `lib/theme-builder/`,
+  `scripts/lib/gridkit-payload.mjs` and `scripts/lib/map-with-limit.mjs`
+  have them. Node strips the types itself,
   so a tested module imports only relative paths, ending in `.ts`
   (`allowImportingTsExtensions` in `tsconfig.json`), never the `@/` alias.
 - **Prettier** — double quotes, semicolons, 2-space indent, trailing commas,

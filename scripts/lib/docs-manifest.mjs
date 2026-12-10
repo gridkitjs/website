@@ -6,6 +6,7 @@
  * `.env`, as `next build` does, without overriding variables already set.
  */
 import { readFile } from "node:fs/promises";
+import { mapWithLimit } from "./map-with-limit.mjs";
 
 for (const file of [".env.local", ".env"]) {
   try {
@@ -135,6 +136,13 @@ export async function readDocsIndex() {
 }
 
 /**
+ * At most this many blob requests are in flight, as in `lib/docs/github.ts`:
+ * GitHub answers 403 to a token with too many concurrent requests (its
+ * secondary rate limit), and a manifest lists well over a hundred pages.
+ */
+const BLOB_CONCURRENCY = 4;
+
+/**
  * The content of the git blob `sha` in the docs repo.
  *
  * @param {string} sha
@@ -161,11 +169,13 @@ async function fetchBlob(sha) {
 export async function readDocsManifest() {
   const index = await readDocsIndex();
   if (index === null) return null;
-  const docs = await Promise.all(
-    index.docs.map(async ({ blobSha, body, ...doc }) => ({
+  const docs = await mapWithLimit(
+    index.docs,
+    BLOB_CONCURRENCY,
+    async ({ blobSha, body, ...doc }) => ({
       ...doc,
       body: body ?? (await fetchBlob(blobSha)).replace(FRONTMATTER, ""),
-    })),
+    }),
   );
   return { ...index, docs };
 }

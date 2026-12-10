@@ -78,7 +78,7 @@ section.
 - `scripts/check-manifest-tags.mjs` holds the manifest to the
   [component map](#the-mdx-component-map). It reads the manifest the build
   reads, by the same precedence and with the index's page bodies
-  fetched the same way (`readDocsManifest` in
+  fetched the same way, at most four at a time (`readDocsManifest` in
   `scripts/lib/docs-manifest.mjs`; `check-feature-slugs.mjs` needs only
   the pages' paths, so it reads the index as published, through
   `readDocsIndex`), collects every PascalCase tag in every page body,
