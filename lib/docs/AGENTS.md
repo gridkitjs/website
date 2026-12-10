@@ -9,12 +9,13 @@ section.
 
 ## The manifest
 
-- `gridkit`'s `revalidate-docs` GitHub Action runs on every push to `main`
+- `gridkit`'s `docs-preview` workflow runs on every push to `main`
   touching `packages/*/docs/**`, `packages/*/CHANGELOG.md` or
   `packages/*/package.json`. It builds `docs-manifest.json` (every page's
   frontmatter, every `_meta.json`, every page and changelog as its body or
   the git blob SHA to fetch it by, and each file's last commit date) and
-  commits it to the orphan `docs-meta` branch.
+  commits it to the orphan `docs-meta-next` branch, the next site's.
+  gridkit's release workflow commits production's to `docs-meta`.
 - `lib/docs/manifest.ts` fetches that file in **one request**, through the
   GitHub contents API (`lib/docs/github.ts`) with the raw media type. The
   first of these that is set picks where it reads (see `.env.example`):
@@ -33,14 +34,18 @@ section.
   commit. The build logs the source it read
   (`[docs] Reading docs-manifest.json at <ref>`), once per worker.
 
-- The fetch goes through Next's `fetch` cache, tagged `docs-content`. At a
-  commit SHA it is cached without expiry, since that content can't change
-  and a new pin is a new URL; at a branch it has a 1-hour time-based
-  fallback. The API isn't behind a CDN, unlike raw.githubusercontent.com,
-  so a refetch right after a push can't cache the previous revision. The
-  docs tree, the changelog and the footer's "Docs synced" line all read
-  it. `cacheComponents` is off, so this is the `fetch`-cache model, not
-  `use cache`.
+- The fetch goes through Next's `fetch` cache without expiry, so no page
+  inherits a revalidation interval from it. At a commit SHA it is
+  untagged, since that content can't change and a new pin is a new URL; at
+  a branch it is tagged `docs-content` and changes only through the
+  webhook below. Vercel keeps the fetch cache across deployments, so don't
+  count on a redeploy of the next site to refresh its docs. Locally the
+  cache lives in `.next/cache/fetch-cache`: delete it to read a newer
+  manifest at a branch. The API isn't behind a CDN, unlike
+  raw.githubusercontent.com, so a refetch right after a push can't cache
+  the previous revision. The docs tree, the changelog and the footer's
+  "Docs synced" line all read it. `cacheComponents` is off, so this is the
+  `fetch`-cache model, not `use cache`.
 - The manifest is an index, `schemaVersion` 2: it leaves every page and
   changelog body out, unless gridkit built it with `--inline-bodies`, and
   gives each its `blobSha`. `getDocsManifest()` returns it with every body
@@ -52,11 +57,10 @@ section.
   at a time per process, under GitHub's limit on concurrent requests),
   strips a page's frontmatter as gridkit's builder does, and keeps a
   changelog whole. A blob SHA is the hash of its content, so each body is
-  cached without expiry: a cold build fetches about 160 blobs, and later
-  renders read them from the cache. They carry the `docs-content` tag too,
-  so the webhook below drops them with the manifest and they are fetched
-  again once. Any other `schemaVersion` is logged as an error and falls
-  back to the per-file path below.
+  cached without expiry or tag: a cold build fetches about 160 blobs, later
+  renders read them from the cache, and after the webhook below only a body
+  whose SHA changed is fetched again. Any other `schemaVersion` is logged
+  as an error and falls back to the per-file path below.
 
 - While no manifest is published (a 404), `lib/docs/source.ts` and
   `lib/changelog/source.ts` fall back, with a logged warning, to the old
@@ -64,17 +68,20 @@ section.
   raw.githubusercontent.com, ~57 requests per render and no last-updated
   dates. The fallback is temporary; remove it once the manifest has been
   live for a while.
-- `app/api/revalidate-docs` is the on-demand hook: after publishing the
-  manifest, the Action POSTs `{ ref, sha, manifestSha, ts }` here,
-  HMAC-SHA256-signed in `X-Hub-Signature-256` with `DOCS_REVALIDATE_SECRET`
-  (which must match on both sides). A request whose `ts` (Unix seconds) is
-  more than five minutes from the server's clock gets a 401, so a captured
-  request can't be replayed; the Action's retries resend the same `ts`, so
-  they must land inside that window too. A valid one calls
-  `revalidateTag("docs-content", { expire: 0 })`, so a doc or changelog
-  edit goes live without redeploying this site. That serves a site reading
-  a branch, the next site; production reads a pinned commit, whose content
-  only changes with a deploy of a new `gridkit.json`.
+- `app/api/revalidate-docs` is the on-demand hook: gridkit's
+  `docs-preview` workflow POSTs `{ ref, sha, manifestSha, ts }` here from a
+  daily scheduled run when `docs-meta-next` has a new commit (or at once,
+  when run by hand on `main`), HMAC-SHA256-signed in
+  `X-Hub-Signature-256` with `DOCS_REVALIDATE_SECRET` (which must match on
+  both sides). A request whose `ts` (Unix seconds) is more than five
+  minutes from the server's clock gets a 401, so a captured request can't
+  be replayed; the Action's retries resend the same `ts`, so they must land
+  inside that window too. A valid one calls
+  `revalidateTag("docs-content", { expire: 0 })`: the manifest is fetched
+  again, then only the bodies whose blob SHA changed, and each page renders
+  again on its next visit. So a doc or changelog edit reaches the next site
+  within a day without redeploying it. Production reads a pinned commit,
+  whose content only changes with a deploy of a new `gridkit.json`.
 - `scripts/check-manifest-tags.mjs` holds the manifest to the
   [component map](#the-mdx-component-map). It reads the manifest the build
   reads, by the same precedence and with the index's page bodies
@@ -98,11 +105,17 @@ section.
 ## Versions and dates
 
 - Package versions and release dates come from the npm registry, not the
-  manifest: `lib/packages/npm.ts` fetches
+  manifest: `lib/packages/npm.ts` reads
   `registry.npmjs.org/@gridkitjs/<pkg>` for each package in `PACKAGES`
-  (one request each, no auth), tagged `pkg-freshness` with a 1-hour fallback, for the changelog
-  pages, the changelog index and the docs sidebar. A registry failure is
-  logged and the page renders without the version rather than failing.
+  (one request each, no auth) for the changelog pages, the changelog
+  index, the docs sidebar and the home page. Versions move with deploys:
+  production's with the release pull request, the next site's with every
+  snapshot. Each document is read once per server process, with
+  `node:https` rather than `fetch`, because Next's fetch cache outlives a
+  build (on Vercel, a deployment too): cached without expiry, a release
+  would never show; with an expiry, every page reading it would regenerate
+  on that interval. A registry failure is logged and the page renders
+  without the version rather than failing; the next page retries it.
 - `main` takes released `@gridkitjs/*` versions only, as caret ranges,
   through the release pull request; the `development` branch, behind
   next.gridkitjs.com, tracks the `dev` snapshots, which
@@ -126,13 +139,11 @@ section.
   `"<Section title> overview"` ("React overview") whatever its frontmatter
   says, since every package titles that file "Overview".
 - The docs search index, `/api/search-index`, derives from `getDocsTree()`
-  in `lib/docs/search-index.ts`, so it shares the `docs-content` tag and
-  the webhook refreshes it with the pages; between webhooks it regenerates
-  hourly like them (`revalidate = 3600`, which Next sends to the CDN as
-  `s-maxage`). It holds a record per page and per h2/h3 section: titles, a
-  200-character snippet of prose (code fences left out, JSX tags reduced to
-  their text) and `terms`, the identifiers from inline code and first table
-  columns. No page body ships.
+  in `lib/docs/search-index.ts`, so it is prerendered and refreshed with
+  the pages, and like them has no `revalidate`. It holds a record per page
+  and per h2/h3 section: titles, a 200-character snippet of prose (code
+  fences left out, JSX tags reduced to their text) and `terms`, the
+  identifiers from inline code and first table columns. No page body ships.
 
 **A doc page never gets bundled here.** If a page is missing or stale, the
 fix is in `gridkit`'s `packages/*/docs/`, or in the cache config here — never

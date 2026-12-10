@@ -4,14 +4,13 @@ import "server-only";
  * Docs content is authored in the `gridkit` monorepo (packages/*\/docs) and
  * fetched from GitHub rather than bundled into this site, so editors can
  * update docs without a website redeploy. Every request here goes through
- * Next's fetch cache — see `DOCS_CACHE_TAG` for the on-demand revalidation
- * hook and `DOCS_CACHE_SECONDS` for the time-based fallback, which a file
- * read at a commit SHA or a blob read by its SHA goes without because its
- * content can never change.
+ * Next's fetch cache without expiry, so no page inherits a revalidation
+ * interval from it. A read at a branch carries `DOCS_CACHE_TAG`, which the
+ * on-demand revalidation hook busts; a file read at a commit SHA or a blob
+ * read by its SHA goes without, because its content can never change.
  */
 
 export const DOCS_CACHE_TAG = "docs-content";
-const DOCS_CACHE_SECONDS = 60 * 60;
 
 const OWNER = process.env.DOCS_GITHUB_OWNER ?? "gridkitjs";
 const REPO = process.env.DOCS_GITHUB_REPO ?? "gridkitjs";
@@ -57,8 +56,9 @@ export interface GithubFetchOptions {
 
 interface CacheOptions {
   /**
-   * The response can never change, so it's cached without the time-based
-   * fallback. Next caches only 200 responses, so a failure is still retried.
+   * The response can never change, so it's left out of `DOCS_CACHE_TAG`: the
+   * webhook has nothing to refetch. Next caches only 200 responses, so a
+   * failure is still retried.
    */
   immutable?: boolean;
 }
@@ -83,10 +83,7 @@ async function fetchFromGithub(
 ): Promise<Response> {
   const res = await fetch(url, {
     headers: githubHeaders(accept),
-    next: {
-      revalidate: immutable ? false : DOCS_CACHE_SECONDS,
-      tags: [DOCS_CACHE_TAG],
-    },
+    next: { revalidate: false, tags: immutable ? [] : [DOCS_CACHE_TAG] },
   });
   if (res.status === 404 && notFoundExpected) {
     throw new GithubFetchError(resource, res.status);
@@ -134,8 +131,7 @@ export async function fetchRawFile(repoPath: string): Promise<string> {
  * raw.githubusercontent.com, the API isn't behind a CDN, so it serves a push
  * the moment it lands; it costs one call against the rate limit. The raw
  * media type is what lets it return files over the JSON response's 1 MB cap.
- * At a commit SHA the file can't change, so it's cached without expiry; it
- * still carries `DOCS_CACHE_TAG`, like every other fetch here.
+ * At a commit SHA the file can't change, so it's cached as immutable.
  */
 export async function fetchFileFromApi(
   repoPath: string,
@@ -177,8 +173,8 @@ async function withBlobSlot<T>(task: () => Promise<T>): Promise<T> {
 /**
  * The content of the git blob `sha` in the docs repo, through the blobs API
  * with the raw media type. A blob's SHA is the hash of its content, so it's
- * cached without expiry; it still carries `DOCS_CACHE_TAG`, like every other
- * fetch here.
+ * cached as immutable: after the webhook, only a body whose SHA changed is
+ * fetched again.
  */
 export async function fetchBlob(sha: string): Promise<string> {
   return withBlobSlot(async () => {
