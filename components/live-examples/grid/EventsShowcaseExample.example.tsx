@@ -33,10 +33,10 @@ export function EventsShowcaseExample() {
         resizableColumns
         reorderableColumns
         selectable={{ rows: "multiple", columns: "multiple", cells: "single" }}
-        onColumnResize={({ columnId, width, phase }) => {
+        onColumnSizingChange={({ columnId, width, phase }) => {
           if (phase === "end") {
             record(
-              `onColumnResize — ${columnId} to ${String(Math.round(width))}px`,
+              `onColumnSizingChange — ${columnId} to ${String(Math.round(width))}px`,
             );
           }
         }}
