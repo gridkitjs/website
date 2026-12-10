@@ -5,10 +5,9 @@ import { renderOgImage } from "@/lib/seo/og-image";
 
 // A docs page's Open Graph image, at /<locale>/og/docs/<slug>. A route
 // handler rather than an `opengraph-image.tsx` beside the page: Next can't
-// put one under an optional catch-all. Prerendered and revalidated like the
-// docs pages; segment config has to be a literal.
+// put one under an optional catch-all. Prerendered, and refreshed whenever
+// the docs pages are.
 export const dynamic = "force-static";
-export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const tree = await getDocsTree();

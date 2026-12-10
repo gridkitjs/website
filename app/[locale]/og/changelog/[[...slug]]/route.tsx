@@ -6,7 +6,6 @@ import { renderOgImage } from "@/lib/seo/og-image";
 // A changelog page's Open Graph image, at /<locale>/og/changelog/<slug>; a
 // route handler for the same reason as the docs one beside it.
 export const dynamic = "force-static";
-export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const tree = await getChangelogTree();

@@ -132,13 +132,11 @@ section.
   `"<Section title> overview"` ("React overview") whatever its frontmatter
   says, since every package titles that file "Overview".
 - The docs search index, `/api/search-index`, derives from `getDocsTree()`
-  in `lib/docs/search-index.ts`, so it shares the `docs-content` tag and
-  the webhook refreshes it with the pages; between webhooks it regenerates
-  hourly like them (`revalidate = 3600`, which Next sends to the CDN as
-  `s-maxage`). It holds a record per page and per h2/h3 section: titles, a
-  200-character snippet of prose (code fences left out, JSX tags reduced to
-  their text) and `terms`, the identifiers from inline code and first table
-  columns. No page body ships.
+  in `lib/docs/search-index.ts`, so it is prerendered and refreshed with
+  the pages, and like them has no `revalidate`. It holds a record per page
+  and per h2/h3 section: titles, a 200-character snippet of prose (code
+  fences left out, JSX tags reduced to their text) and `terms`, the
+  identifiers from inline code and first table columns. No page body ships.
 
 **A doc page never gets bundled here.** If a page is missing or stale, the
 fix is in `gridkit`'s `packages/*/docs/`, or in the cache config here — never

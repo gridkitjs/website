@@ -51,13 +51,14 @@ through `buildMetadata`'s `image` option, a locale-less route path:
   `app/[locale]/og/changelog/[[...slug]]/route.tsx` render a docs or
   changelog page's title, at `/<locale>/og/docs/<slug>` and
   `/<locale>/og/changelog/<slug>`. They are route handlers because Next
-  can't put an `opengraph-image.tsx` under an optional catch-all.
+  can't put an `opengraph-image.tsx` under an optional catch-all. They read
+  the docs manifest the pages read, so they change when the pages do: with
+  a deploy, or with the revalidation webhook on a site reading a branch.
 - `app/[locale]/og/theme-builder/route.tsx` renders the theme builder's,
-  at `/<locale>/og/theme-builder`. Its page changes only with a deploy,
-  so it has no `revalidate`.
+  at `/<locale>/og/theme-builder`. Its page changes only with a deploy.
 - **Adding one for a new section**: copy a route handler under
-  `app/[locale]/og/<section>/`, keep `dynamic = "force-static"`, a
-  `revalidate` matching the page's if its content is fetched, and a
+  `app/[locale]/og/<section>/`, keep `dynamic = "force-static"`, no
+  `revalidate` (pages are static between deploys) and a
   `generateStaticParams` that lists every locale (route handlers don't
   inherit the layout's params; without it the route renders on demand),
   and pass `image: "og/<section>/<slug>"` from the page's
