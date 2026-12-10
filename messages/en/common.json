@@ -5,6 +5,10 @@
     "themeBuilder": "Theme builder",
     "github": "GridKit on GitHub"
   },
+  "packageCategories": {
+    "grid": "Grid",
+    "forms": "Forms"
+  },
   "footer": {
     "tagline": "A headless data-grid toolkit for TypeScript.",
     "about": "About GridKit",

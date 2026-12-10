@@ -3,7 +3,10 @@ import { cache } from "react";
 import matter from "gray-matter";
 import { fetchRawFile, fetchRepoTree, isNotFound } from "./github";
 import { getDocsManifest, type DocsManifest } from "./manifest";
-import { PACKAGES as PACKAGE_REGISTRY } from "@/lib/packages";
+import {
+  PACKAGES as PACKAGE_REGISTRY,
+  type PackageCategory,
+} from "@/lib/packages";
 
 export interface DocPageNode {
   /** Flat, locale-less path used in the site's URLs, e.g. "react/column-templates". */
@@ -26,6 +29,7 @@ export interface DocGroupNode {
 
 export interface DocSectionNode {
   slug: string;
+  category: PackageCategory;
   title: string;
   description: string;
   pages: DocPageNode[];
@@ -44,15 +48,19 @@ export interface DocsTree {
 
 interface PackageConfig {
   slug: string;
+  category: PackageCategory;
   title: string;
   docsPath: string;
 }
 
-const PACKAGES: PackageConfig[] = PACKAGE_REGISTRY.map(({ slug, title }) => ({
-  slug,
-  title: title ?? titleCase(slug),
-  docsPath: `packages/${slug}/docs`,
-}));
+const PACKAGES: PackageConfig[] = PACKAGE_REGISTRY.map(
+  ({ slug, category, title }) => ({
+    slug,
+    category,
+    title: title ?? titleCase(slug),
+    docsPath: `packages/${slug}/docs`,
+  }),
+);
 
 interface MetaJson {
   title?: string;
@@ -284,6 +292,7 @@ function buildSection(
   const overview = pages.find((page) => page.slug === pkg.slug);
   return {
     slug: pkg.slug,
+    category: pkg.category,
     title: pkg.title,
     description: overview?.description ?? "",
     pages,

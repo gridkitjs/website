@@ -8,8 +8,9 @@ import {
   type DocsNavPage,
   type DocsNavSection,
 } from "@/lib/docs/nav";
+import { groupByCategory } from "@/lib/packages";
 import { cn } from "@/components/ui/cn";
-import { SidebarGroup, SidebarSection } from "./SidebarGroup";
+import { SidebarCategory, SidebarGroup, SidebarSection } from "./SidebarGroup";
 import { revealInScrollParent } from "./revealInScrollParent";
 import { DOCS_NAV_STORAGE_KEY, useOpenNavGroups } from "./useOpenNavGroups";
 
@@ -26,6 +27,7 @@ export function DocsSidebar({
   ...props
 }: DocsSidebarProps) {
   const t = useTranslations("docs.nav");
+  const tCategories = useTranslations("common.packageCategories");
   const pathname = usePathname();
   const activeKeys = useMemo(
     () => activeNavKeys(sections, pathname),
@@ -69,52 +71,64 @@ export function DocsSidebar({
     );
   }
 
+  function packageSection(section: DocsNavSection) {
+    return (
+      <SidebarSection
+        key={section.slug}
+        id={`${idPrefix}-${section.slug}`}
+        open={isOpen(section.slug)}
+        onToggle={() => {
+          toggle(section.slug);
+        }}
+        toggleLabel={t("toggle", { title: section.title })}
+        heading={
+          <Link
+            href={`/docs/${section.slug}`}
+            className="text-site-ink hover:text-site-accent flex flex-1 items-baseline justify-between gap-2 text-xs font-semibold tracking-wide uppercase transition-colors"
+          >
+            {section.title}
+            {latestVersions[section.slug] && (
+              <span className="text-site-ink-muted font-mono font-normal tracking-normal normal-case">
+                v{latestVersions[section.slug]}
+              </span>
+            )}
+          </Link>
+        }
+      >
+        <ul className="space-y-1">
+          {section.pages.map((page) => pageLink(page, section))}
+        </ul>
+        {section.groups.map((group) => (
+          <SidebarGroup
+            key={group.key}
+            id={`${idPrefix}-${group.key}`}
+            title={group.title}
+            open={isOpen(group.key)}
+            onToggle={() => {
+              toggle(group.key);
+            }}
+          >
+            {group.pages.map((page) => pageLink(page, section))}
+          </SidebarGroup>
+        ))}
+      </SidebarSection>
+    );
+  }
+
   return (
     <nav
       aria-label={t("label")}
-      className={cn("space-y-6", className)}
+      className={cn("space-y-10", className)}
       {...props}
     >
-      {sections.map((section) => (
-        <SidebarSection
-          key={section.slug}
-          id={`${idPrefix}-${section.slug}`}
-          open={isOpen(section.slug)}
-          onToggle={() => {
-            toggle(section.slug);
-          }}
-          toggleLabel={t("toggle", { title: section.title })}
-          heading={
-            <Link
-              href={`/docs/${section.slug}`}
-              className="text-site-ink hover:text-site-accent flex flex-1 items-baseline justify-between gap-2 text-xs font-semibold tracking-wide uppercase transition-colors"
-            >
-              {section.title}
-              {latestVersions[section.slug] && (
-                <span className="text-site-ink-muted font-mono font-normal tracking-normal normal-case">
-                  v{latestVersions[section.slug]}
-                </span>
-              )}
-            </Link>
-          }
+      {groupByCategory(sections).map(({ category, items }) => (
+        <SidebarCategory
+          key={category}
+          id={`${idPrefix}-category-${category}`}
+          title={tCategories(category)}
         >
-          <ul className="space-y-1">
-            {section.pages.map((page) => pageLink(page, section))}
-          </ul>
-          {section.groups.map((group) => (
-            <SidebarGroup
-              key={group.key}
-              id={`${idPrefix}-${group.key}`}
-              title={group.title}
-              open={isOpen(group.key)}
-              onToggle={() => {
-                toggle(group.key);
-              }}
-            >
-              {group.pages.map((page) => pageLink(page, section))}
-            </SidebarGroup>
-          ))}
-        </SidebarSection>
+          {items.map((section) => packageSection(section))}
+        </SidebarCategory>
       ))}
     </nav>
   );
