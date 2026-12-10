@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  CONTRAST_LEVELS,
   contrastIssues,
   type ContrastLevel,
 } from "@/lib/theme-builder/contrast";
@@ -37,12 +36,7 @@ export function ThemeBuilder({ data, pageUrl }: ThemeBuilderProps) {
   const [level, setLevel] = useState<ContrastLevel>("AA");
   const readColor = useColorReader();
   const css = themeToCss(theme, tokens, { version, pageUrl });
-  const issues = contrastIssues(
-    theme,
-    tokens,
-    CONTRAST_LEVELS[level],
-    readColor,
-  );
+  const issues = contrastIssues(theme, tokens, level, { readColor });
 
   return (
     <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">

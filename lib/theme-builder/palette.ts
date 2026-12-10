@@ -1,15 +1,18 @@
-import { contrastRatio, formatOklch, parseOklch, type Oklch } from "./color.ts";
+import { formatOklch, parseOklch, type Oklch } from "./color.ts";
 import {
-  CONTRAST_LEVELS,
   CONTRAST_PAIRS,
-  CONTRAST_TOKENS,
+  contrastIssues,
+  type ContrastPair,
 } from "./contrast.ts";
 import {
   isColorToken,
   type ColorPair,
   type ColorSide,
+  type ColorToken,
   type Token,
 } from "./manifest.ts";
+import { resolvedColor } from "./resolve.ts";
+import { defaultTheme, type Theme } from "./theme.ts";
 
 /** The token the palette helper takes the accent from, and proposes. */
 export const ACCENT = "--gridkit-accent";
@@ -22,50 +25,48 @@ export const ACCENT_TOKENS = [
   "--gridkit-hover-line",
 ] as const;
 
-/** A colour token's default on each side, read as oklch, by token name. */
-type Defaults = ReadonlyMap<string, Readonly<Record<ColorSide, Oklch>>>;
+/** An accent colour, with its default on each side read as oklch. */
+interface AccentDefault extends Readonly<Record<ColorSide, Oklch>> {
+  token: ColorToken;
+}
 
 /**
- * The defaults of the accent colours and of every colour a contrast pair
- * reads, or `undefined` if one isn't a plain `oklch()` to derive from.
+ * The accent colours with their defaults, by token name, or `undefined` if
+ * one isn't a plain `oklch()` to derive from.
  */
-function readDefaults(tokens: readonly Token[]): Defaults | undefined {
-  const names = new Set<string>([...ACCENT_TOKENS, ...CONTRAST_TOKENS]);
-  const defaults = new Map<string, Record<ColorSide, Oklch>>();
+function readDefaults(
+  tokens: readonly Token[],
+): ReadonlyMap<string, AccentDefault> | undefined {
+  const names = new Set<string>(ACCENT_TOKENS);
+  const defaults = new Map<string, AccentDefault>();
   for (const token of tokens) {
     if (!names.has(token.name) || !isColorToken(token)) continue;
     const light = parseOklch(token.default.light);
     const dark = parseOklch(token.default.dark);
     if (light === undefined || dark === undefined) return undefined;
-    defaults.set(token.name, { light, dark });
+    defaults.set(token.name, { token, light, dark });
   }
   return defaults.size === names.size ? defaults : undefined;
 }
 
 /**
- * Whether `color`, standing in for token `name` on `side`, keeps every
- * contrast pair it is part of at AA against the default of the pair's
- * other colour.
+ * The contrast pairs that changing one colour on `side` reaches: the pairs
+ * it is part of, and those of every colour that reads it, such as a pressed
+ * toggle's fill, which is the strong selection by default. `changed` is
+ * the default theme with that colour set to any other value.
  */
-function isReadable(
-  name: string,
-  color: Oklch,
+function reachedPairs(
+  changed: Theme,
+  defaults: Theme,
+  tokens: readonly Token[],
   side: ColorSide,
-  defaults: Defaults,
-): boolean {
-  const colorOf = (token: string) =>
-    token === name ? color : defaults.get(token)?.[side];
+): ContrastPair[] {
+  const reads = (name: string) =>
+    resolvedColor(changed, tokens, name, side) !==
+    resolvedColor(defaults, tokens, name, side);
   return CONTRAST_PAIRS.filter(
-    ({ text, background }) => text === name || background === name,
-  ).every(({ text, background }) => {
-    const foreground = colorOf(text);
-    const behind = colorOf(background);
-    return (
-      foreground !== undefined &&
-      behind !== undefined &&
-      contrastRatio(foreground, behind) >= CONTRAST_LEVELS.AA
-    );
-  });
+    ({ foreground, background }) => reads(foreground) || reads(background),
+  );
 }
 
 /**
@@ -87,9 +88,10 @@ export function proposePalette(
 
   const scale = base.c > 0 ? accent.c / base.c : 0;
   const hue = Number(accent.h.toFixed(1));
+  const theme = defaultTheme(tokens);
 
-  const propose = (name: string, side: ColorSide): string => {
-    const { l, c } = defaults.get(name)?.[side] ?? base;
+  const propose = (known: AccentDefault, side: ColorSide): string => {
+    const { l, c } = known[side];
     // Thousandths, as the value is written, so what's checked is what ships.
     const color = {
       l,
@@ -97,16 +99,27 @@ export function proposePalette(
       h: hue,
       alpha: 1,
     };
-    while (color.c > 0 && !isReadable(name, color, side, defaults)) {
+    const candidate = (): Theme => ({
+      ...theme,
+      [known.token.name]: {
+        ...known.token.default,
+        [side]: formatOklch(color),
+      },
+    });
+    const pairs = reachedPairs(candidate(), theme, tokens, side);
+    const isReadable = () =>
+      contrastIssues(candidate(), tokens, "AA", { pairs, sides: [side] })
+        .length === 0;
+    while (color.c > 0 && !isReadable()) {
       color.c = Math.round(color.c * 1000 - 1) / 1000;
     }
     return formatOklch(color);
   };
 
   return Object.fromEntries(
-    ACCENT_TOKENS.map((name) => [
-      name,
-      { light: propose(name, "light"), dark: propose(name, "dark") },
+    [...defaults.values()].map((known) => [
+      known.token.name,
+      { light: propose(known, "light"), dark: propose(known, "dark") },
     ]),
   );
 }

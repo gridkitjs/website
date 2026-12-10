@@ -71,7 +71,7 @@ more requests than GitHub's unauthenticated limit (60 req/hr) allows; set it
 for local dev too.
 
 The `@gridkitjs/*` packages (`core`, `dom`, `react`, `theme-tailwind`,
-`theme-css`, `export-xlsx`) are never moved by hand. On `main` they change
+`theme-css`, `export-xlsx`, `forms`) are never moved by hand. On `main` they change
 only through the release pull request a bot opens when gridkit releases,
 which also moves the docs pin in `gridkit.json`, so production's packages
 and docs change together; on `development`, a bot installs gridkit's `dev`
@@ -217,7 +217,7 @@ feedback").
 - To test the snapshot workflow, run it from the Actions tab with a
   payload of the event's shape, versions from
   `npm view @gridkitjs/<pkg> dist-tags` (the `dev` tag):
-  `{"sha": "<40-character gridkit commit>", "versions": {"@gridkitjs/core": "0.0.0-dev-…", "@gridkitjs/dom": "…", "@gridkitjs/react": "…", "@gridkitjs/theme-tailwind": "…", "@gridkitjs/theme-css": "…", "@gridkitjs/export-xlsx": "…"}, "manifestRef": "docs-meta-next"}`.
+  `{"sha": "<40-character gridkit commit>", "versions": {"@gridkitjs/core": "0.0.0-dev-…", "@gridkitjs/dom": "…", "@gridkitjs/react": "…", "@gridkitjs/theme-tailwind": "…", "@gridkitjs/theme-css": "…", "@gridkitjs/export-xlsx": "…", "@gridkitjs/forms": "…"}, "manifestRef": "docs-meta-next"}`.
   It needs a version for every `@gridkitjs/*` package `package.json`
   depends on, ignores (and logs) any other, and skips when those versions
   are already installed.

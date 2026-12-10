@@ -1,8 +1,9 @@
 # Theme builder (`components/theme-builder/`)
 
-The page at `/[locale]/theme-builder`: pick a preset, tune the grid's theme
-tokens on a live preview in light and dark, and copy or download
-`gridkit-theme.css`, the tokens you changed on `:root`. The route,
+The page at `/[locale]/theme-builder`: pick a preset, tune the theme tokens
+of the grid and the forms inputs on a live grid and form in light and dark,
+and copy or download `gridkit-theme.css`, the tokens you changed on
+`:root`. The route,
 `app/[locale]/theme-builder/page.tsx`, reads `@gridkitjs/theme-tailwind`'s
 `tokens.json`, `presets/index.json`, each preset file and the package
 version from `node_modules` at build time (`readThemePackage`), and hands
@@ -16,20 +17,22 @@ token `type` shows as a text field until it gets a control of its own.
 
 ## The parts
 
-| File                                      | What it does                                                                                                                                         |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ThemeBuilder.tsx`                        | Holds the state, writes the theme file into a `<style>`, and lays out the preview, the controls and the output.                                      |
-| `useTheme.ts`                             | The theme, kept in the URL hash: read once the page hydrates, written back after a short pause.                                                      |
-| `ThemePreview.tsx`, `PreviewGrid.tsx`     | Two demo grids pinned with `.gridkit-light` and `.gridkit-dark`, with a part for nearly every token.                                                 |
-| `ControlPanel.tsx`                        | The sidebar: `PresetPicker`, `PaletteHelper`, and a `TokenGroup` per manifest group, with the Basic/Advanced and AA/AAA toggles.                     |
-| `TokenGroup.tsx`, `TokenControl.tsx`      | A group's heading, change count and reset; one token's name, description, changed marker, reset and field.                                           |
-| `ColorControl.tsx`                        | A colour token: a swatch and text field per palette, oklch sliders (`fields/OklchSliders.tsx`), and its contrast warnings.                           |
-| `ValueEditor.tsx`                         | Every other token: picks a field from `fields/` by the manifest's `type`.                                                                            |
-| `fields/`                                 | The fields themselves: `TextField` (and `cssValue`, which validates typed text), `DimensionField`, `AmountInput`, `SelectField`, `ShadowField`.      |
-| `PresetPicker.tsx`, `usePresets.ts`       | The presets, in the package's order. `usePresets` finds the one the theme matches; `confirmReplace` asks before replacing a theme that matches none. |
-| `PaletteHelper.tsx`                       | Proposes the accent, selection and hover colours of both palettes from one accent.                                                                   |
-| `ContrastIssues.tsx`, `useColorReader.ts` | The contrast warnings, and the browser-backed colour reader they are measured with.                                                                  |
-| `OutputPanel.tsx`                         | The theme file to copy or download, the contrast summary, `ImportForm` (paste a theme file back in) and `InstallSteps` (Tailwind or plain CSS).      |
+| File                                      | What it does                                                                                                                                                                  |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ThemeBuilder.tsx`                        | Holds the state, writes the theme file into a `<style>`, and lays out the preview, the controls and the output.                                                               |
+| `useTheme.ts`                             | The theme, kept in the URL hash: read once the page hydrates, written back after a short pause.                                                                               |
+| `ThemePreview.tsx`                        | Two frames pinned with `.gridkit-light` and `.gridkit-dark`, each showing the grid, the form or both (a toggle), and the form's density (a toggle).                           |
+| `PreviewGrid.tsx`                         | The demo grid, with a part for nearly every grid token.                                                                                                                       |
+| `PreviewForm.tsx`, `previewTicket.ts`     | The demo form, with a part for nearly every forms token, and its sample ticket and choices, which are data and not translated.                                                |
+| `ControlPanel.tsx`                        | The sidebar: `PresetPicker`, `PaletteHelper`, and a `TokenGroup` per manifest group, with the Basic/Advanced and AA/AAA toggles.                                              |
+| `TokenGroup.tsx`, `TokenControl.tsx`      | A group's heading, change count and reset; one token's name, description, changed marker, reset and field.                                                                    |
+| `ColorControl.tsx`                        | A colour token: a swatch and text field per palette, oklch sliders (`fields/OklchSliders.tsx`), and its contrast warnings.                                                    |
+| `ValueEditor.tsx`                         | Every other token: picks a field from `fields/` by the manifest's `type`.                                                                                                     |
+| `fields/`                                 | The fields themselves: `TextField` (and `cssValue`, which validates typed text), `DimensionField`, `AmountInput`, `SelectField`, `ShadowField`.                               |
+| `PresetPicker.tsx`, `usePresets.ts`       | The presets, in the package's order. `usePresets` finds the one the theme matches; `confirmReplace` asks before replacing a theme that matches none.                          |
+| `PaletteHelper.tsx`                       | Proposes the accent, selection and hover colours of both palettes from one accent.                                                                                            |
+| `ContrastIssues.tsx`, `useColorReader.ts` | The contrast warnings, and the browser-backed colour reader they are measured with.                                                                                           |
+| `OutputPanel.tsx`                         | The theme file to copy or download, the contrast summary, `ImportForm` (paste a theme file back in) and `InstallSteps` (grid and forms or forms only, Tailwind or plain CSS). |
 
 ## Controls come from the manifest
 
@@ -73,18 +76,19 @@ The logic, with no React, and tested with `node --test` beside each module
 (see [Standards](../../AGENTS.md#standards) for why imports there are
 relative and end in `.ts`):
 
-| Module        | What it holds                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `manifest.ts` | Reads `tokens.json` and `presets/index.json`, refusing a `schemaVersion` it doesn't know; the `Token` types.               |
-| `package.ts`  | `readThemePackage`: the manifest, the presets and the version, through the package's `exports`.                            |
-| `theme.ts`    | The theme model (token name to value, a colour's a `{ light, dark }` pair), what differs from the defaults, `isSafeValue`. |
-| `css.ts`      | `parseThemeCss` (a preset or pasted file into a theme) and `themeToCss` (the theme file).                                  |
-| `hash.ts`     | The theme as a URL hash and back.                                                                                          |
-| `color.ts`    | oklch parsing and formatting, and WCAG contrast ratios.                                                                    |
-| `resolve.ts`  | A colour token's value with every token it reads written out.                                                              |
-| `contrast.ts` | The text and background pairs a theme must keep readable, and the ones that fall short.                                    |
-| `palette.ts`  | The palette helper's proposal from one accent.                                                                             |
-| `values.ts`   | Lengths with their unit, and the overlay shadow's geometry.                                                                |
+| Module           | What it holds                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `manifest.ts`    | Reads `tokens.json` and `presets/index.json`, refusing a `schemaVersion` it doesn't know; the `Token` types.                                     |
+| `package.ts`     | `readThemePackage`: the manifest, the presets and the version, through the package's `exports`.                                                  |
+| `theme.ts`       | The theme model (token name to value, a colour's a `{ light, dark }` pair), what differs from the defaults, `isSafeValue`.                       |
+| `css.ts`         | `parseThemeCss` (a preset or pasted file into a theme) and `themeToCss` (the theme file).                                                        |
+| `hash.ts`        | The theme as a URL hash and back.                                                                                                                |
+| `color.ts`       | oklch parsing and formatting, and WCAG contrast ratios.                                                                                          |
+| `resolve.ts`     | A colour token's value with every token it reads written out.                                                                                    |
+| `contrast.ts`    | The pairs a theme must keep apart, text and graphics (icons, control edges), and the ones that fall short.                                       |
+| `palette.ts`     | The palette helper's proposal from one accent.                                                                                                   |
+| `values.ts`      | Lengths with their unit, and the overlay shadow's geometry.                                                                                      |
+| `stylesheets.ts` | The stylesheets the install steps import, per package and for grid and forms or forms only; its test checks each against the installed packages. |
 
 The contrast pairs and ratios are the ones gridkit's preset test holds its
-presets to; keep the two in step.
+presets to, the forms' pairs included; keep the two in step.

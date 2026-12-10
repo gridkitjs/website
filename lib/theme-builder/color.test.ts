@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, test } from "node:test";
 import { contrastRatio, formatOklch, parseOklch, type Oklch } from "./color.ts";
-import { CONTRAST_LEVELS, contrastIssues } from "./contrast.ts";
+import {
+  CONTRAST_LEVELS,
+  contrastIssues,
+  type ContrastLevel,
+} from "./contrast.ts";
 import { parseThemeCss } from "./css.ts";
 import { isColorToken } from "./manifest.ts";
 import { readThemePackage } from "./package.ts";
@@ -141,45 +145,102 @@ describe("resolvedColor", () => {
 });
 
 describe("contrastIssues", () => {
+  function colorDefault(name: string) {
+    const token = tokens.find((candidate) => candidate.name === name);
+    assert.ok(token && isColorToken(token), `${name} is a colour token`);
+    return token.default;
+  }
+
   for (const preset of presets) {
-    const minimum =
-      preset.id === "high-contrast" ? CONTRAST_LEVELS.AAA : CONTRAST_LEVELS.AA;
-    test(`passes ${preset.label} at ${minimum}:1, as the package does`, () => {
+    const level = preset.id === "high-contrast" ? "AAA" : "AA";
+    test(`passes ${preset.label} at ${level}, as the package does`, () => {
       const { theme } = parseThemeCss(preset.css, tokens);
-      assert.deepEqual(contrastIssues(theme, tokens, minimum), []);
+      assert.deepEqual(contrastIssues(theme, tokens, level), []);
     });
   }
 
-  test("flags secondary text set to the surface colour", () => {
-    const fgMuted = tokens.find(({ name }) => name === "--gridkit-fg-muted");
-    assert.ok(fgMuted && isColorToken(fgMuted));
+  test("flags secondary text set to the surface colour, and what reads it", () => {
     const theme = {
       ...defaults,
       "--gridkit-fg-muted": {
-        ...fgMuted.default,
+        ...colorDefault("--gridkit-fg-muted"),
         dark: "var(--gridkit-surface-dark)",
       },
     };
-    const issues = contrastIssues(theme, tokens, CONTRAST_LEVELS.AA);
+    const issues = contrastIssues(theme, tokens, "AA");
+    assert.ok(issues.every(({ side }) => side === "dark"));
+    const find = (foreground: string, background: string) =>
+      issues.find(
+        (issue) =>
+          issue.foreground === foreground && issue.background === background,
+      );
+    assert.deepEqual(find("--gridkit-fg-muted", "--gridkit-surface"), {
+      side: "dark",
+      foreground: "--gridkit-fg-muted",
+      background: "--gridkit-surface",
+      ratio: 1,
+      minimum: CONTRAST_LEVELS.AA.text,
+    });
+    assert.equal(
+      find("--gridkit-forms-control-border", "--gridkit-forms-control-bg")
+        ?.minimum,
+      CONTRAST_LEVELS.AA.graphic,
+    );
+  });
+
+  test("checks the forms' own pairs", () => {
+    const theme = {
+      ...defaults,
+      "--gridkit-forms-chip-bg": {
+        ...colorDefault("--gridkit-forms-chip-bg"),
+        light: "var(--gridkit-fg-muted-light)",
+      },
+    };
+    assert.deepEqual(
+      contrastIssues(theme, tokens, "AA").map(
+        ({ side, foreground, background, ratio }) => [
+          side,
+          foreground,
+          background,
+          ratio,
+        ],
+      ),
+      [["light", "--gridkit-fg-muted", "--gridkit-forms-chip-bg", 1]],
+    );
+  });
+
+  test("holds a control's border to 3:1, and to 4.5:1 at AAA", () => {
+    const theme = {
+      ...defaults,
+      "--gridkit-forms-control-border": {
+        ...colorDefault("--gridkit-forms-control-border"),
+        light: "oklch(0.6 0 0)",
+      },
+    };
+    const borderIssues = (level: ContrastLevel) =>
+      contrastIssues(theme, tokens, level).filter(
+        ({ side, foreground }) =>
+          side === "light" && foreground === "--gridkit-forms-control-border",
+      );
+    assert.deepEqual(borderIssues("AA"), []);
+    assert.ok(borderIssues("AAA").length > 0);
     assert.ok(
-      issues.every(
-        ({ side, text }) => side === "dark" && text === "--gridkit-fg-muted",
+      borderIssues("AAA").every(
+        ({ ratio, minimum }) =>
+          ratio > CONTRAST_LEVELS.AA.graphic &&
+          minimum === CONTRAST_LEVELS.AAA.graphic,
       ),
     );
-    const onSurface = issues.find(
-      ({ background }) => background === "--gridkit-surface",
-    );
-    assert.equal(onSurface?.ratio, 1);
   });
 
   test("skips a pair with a colour it can't read", () => {
     const theme = {
       ...defaults,
-      "--gridkit-fg": { light: "#000", dark: "#fff" },
+      "--gridkit-fg": { light: "#fff", dark: "#222" },
     };
     assert.deepEqual(
-      contrastIssues(theme, tokens, 21).filter(
-        ({ text }) => text === "--gridkit-fg",
+      contrastIssues(theme, tokens, "AA").filter(
+        ({ foreground }) => foreground === "--gridkit-fg",
       ),
       [],
     );

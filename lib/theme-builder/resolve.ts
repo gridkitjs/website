@@ -12,6 +12,26 @@ const REFERENCE = /var\(\s*(--gridkit-[\w-]+)\s*\)/g;
 const CURRENT_COLOR = /\bcurrentcolor\b/gi;
 
 /**
+ * Each manifest's colour tokens by name, built once: a contrast check
+ * resolves every pair's colours each time the theme changes.
+ */
+const colorTokens = new WeakMap<
+  readonly Token[],
+  ReadonlyMap<string, ColorToken>
+>();
+
+function colorTokensOf(tokens: readonly Token[]) {
+  let colors = colorTokens.get(tokens);
+  if (colors === undefined) {
+    colors = new Map(
+      tokens.filter(isColorToken).map((token) => [token.name, token]),
+    );
+    colorTokens.set(tokens, colors);
+  }
+  return colors;
+}
+
+/**
  * A colour token's value on one side of `theme` with every token it reads
  * written out, so it no longer depends on the page: `var()` of a colour, by
  * its raw name or its live one, becomes that colour's value, and
@@ -24,9 +44,7 @@ export function resolvedColor(
   name: string,
   side: ColorSide,
 ): string | undefined {
-  const colors = new Map<string, ColorToken>(
-    tokens.filter(isColorToken).map((token) => [token.name, token]),
-  );
+  const colors = colorTokensOf(tokens);
 
   /** The colour a `var()` reads, and the side it reads. */
   function referenced(property: string, from: ColorSide) {

@@ -27,8 +27,6 @@ export interface TokenControlProps {
   readColor: ColorReader;
   /** The contrast pairs of the theme that fall short. */
   issues: readonly ContrastIssue[];
-  /** The ratio they fall short of. */
-  minimum: number;
 }
 
 /**
@@ -42,7 +40,6 @@ export function TokenControl({
   onThemeChange,
   readColor,
   issues,
-  minimum,
 }: TokenControlProps) {
   const t = useTranslations("themeBuilder.controls.tokens");
   const labelId = useId();
@@ -95,10 +92,9 @@ export function TokenControl({
           onChange={set}
           readColor={readColor}
           issues={issues.filter(
-            ({ text, background }) =>
-              text === token.name || background === token.name,
+            ({ foreground, background }) =>
+              foreground === token.name || background === token.name,
           )}
-          minimum={minimum}
           labelledBy={labelId}
           describedBy={descriptionId}
         />

@@ -4,29 +4,82 @@ import { resolvedColor } from "./resolve.ts";
 import type { Theme } from "./theme.ts";
 
 /**
- * The text and background pairs a theme has to keep readable, the ones the
- * theme package holds its presets to: the menus' text on their background,
- * and secondary text on every background it sits on.
+ * What a pair's foreground is: text, held to the body-text minimum, or a
+ * graphic (an icon, a control's edge), held to the non-text one.
  */
-export const CONTRAST_PAIRS = [
-  { text: "--gridkit-fg", background: "--gridkit-surface" },
-  { text: "--gridkit-fg-muted", background: "--gridkit-surface" },
-  { text: "--gridkit-fg-muted", background: "--gridkit-surface-muted" },
-  { text: "--gridkit-fg-muted", background: "--gridkit-selected" },
-] as const;
+export type ContrastKind = "text" | "graphic";
 
-/** Every token a pair reads. */
-export const CONTRAST_TOKENS = [
-  ...new Set(
-    CONTRAST_PAIRS.flatMap(({ text, background }) => [text, background]),
-  ),
+export interface ContrastPair {
+  foreground: string;
+  background: string;
+  kind: ContrastKind;
+}
+
+function pairsOf(
+  kind: ContrastKind,
+  list: readonly (readonly [string, string])[],
+): ContrastPair[] {
+  return list.map(([foreground, background]) => ({
+    foreground: `--gridkit-${foreground}`,
+    background: `--gridkit-${background}`,
+    kind,
+  }));
+}
+
+/**
+ * The pairs a theme has to keep apart, the ones the theme package holds its
+ * presets to. Text: the menus' text on their background, text in
+ * `accent-fg` on the accent, a choice list's text on its active option, a
+ * calendar's chosen day and the days inside a chosen range, a date field's
+ * focused segment and an empty segment's placeholder, a chosen card, a
+ * pressed toggle, a segmented control's track and a drop zone with files
+ * over it, and secondary text on every background it sits on. Graphics: a
+ * form control's border on its background and on a read-only box's muted
+ * surface, a switch's track when off, a drop zone's border, and the
+ * severity colours of messages' icons and invalid borders.
+ */
+export const CONTRAST_PAIRS: readonly ContrastPair[] = [
+  ...pairsOf("text", [
+    ["fg", "surface"],
+    ["accent-fg", "accent"],
+    ["fg", "forms-option-active-bg"],
+    ["forms-picker-selected-fg", "forms-picker-selected-bg"],
+    ["fg", "forms-calendar-range-bg"],
+    ["forms-segment-active-fg", "forms-segment-active-bg"],
+    ["forms-segment-placeholder-color", "forms-control-bg"],
+    ["fg-muted", "surface"],
+    ["fg-muted", "surface-muted"],
+    ["fg-muted", "selected"],
+    ["fg", "forms-card-selected-bg"],
+    ["fg-muted", "forms-card-selected-bg"],
+    ["fg", "forms-toggle-pressed-bg"],
+    ["fg", "forms-segmented-bg"],
+    ["fg", "forms-drop-zone-active-bg"],
+    ["fg-muted", "forms-drop-zone-active-bg"],
+    ["fg-muted", "forms-chip-bg"],
+  ]),
+  ...pairsOf("graphic", [
+    ["forms-control-border", "forms-control-bg"],
+    ["forms-control-border", "surface-muted"],
+    ["forms-switch-track-bg", "surface"],
+    ["forms-drop-zone-border", "forms-control-bg"],
+    ["error", "surface"],
+    ["warning", "surface"],
+    ["info", "surface"],
+    ["success", "surface"],
+  ]),
 ];
 
 /**
- * WCAG's minimum ratios for body text: AA, which the presets meet, and AAA,
- * which High contrast meets.
+ * The minimum ratios at each level the builder checks: WCAG's for body
+ * text, AA (which the presets meet) and AAA (which High contrast meets),
+ * and for graphics 3:1 (WCAG 1.4.11), raised to text's AA minimum at AAA,
+ * as the theme package raises it for High contrast.
  */
-export const CONTRAST_LEVELS = { AA: 4.5, AAA: 7 } as const;
+export const CONTRAST_LEVELS = {
+  AA: { text: 4.5, graphic: 3 },
+  AAA: { text: 7, graphic: 4.5 },
+} as const satisfies Record<string, Record<ContrastKind, number>>;
 
 export type ContrastLevel = keyof typeof CONTRAST_LEVELS;
 
@@ -35,36 +88,53 @@ export type ColorReader = (value: string) => Oklch | undefined;
 
 export interface ContrastIssue {
   side: ColorSide;
-  text: string;
+  foreground: string;
   background: string;
   ratio: number;
+  /** The ratio it falls short of. */
+  minimum: number;
 }
 
-/**
- * The pairs of `theme` below `minimum`, light side first. `readColor` reads
- * each colour once its tokens are written out; a pair with a colour it
- * can't read isn't checked. The default reads only `oklch()`, which needs
- * no browser.
- */
+export interface ContrastCheckOptions {
+  /**
+   * Reads each colour once its tokens are written out; a pair with a colour
+   * it can't read isn't checked. The default reads only `oklch()`, which
+   * needs no browser.
+   */
+  readColor?: ColorReader;
+  /** The pairs to check; every pair by default. */
+  pairs?: readonly ContrastPair[];
+  /** The sides to check; both by default. */
+  sides?: readonly ColorSide[];
+}
+
+/** The pairs of `theme` below their minimum at `level`, light side first. */
 export function contrastIssues(
   theme: Theme,
   tokens: readonly Token[],
-  minimum: number,
-  readColor: ColorReader = parseOklch,
+  level: ContrastLevel,
+  {
+    readColor = parseOklch,
+    pairs = CONTRAST_PAIRS,
+    sides = COLOR_SIDES,
+  }: ContrastCheckOptions = {},
 ): ContrastIssue[] {
-  return COLOR_SIDES.flatMap((side) => {
+  return sides.flatMap((side) => {
     const colorOf = (name: string) => {
       const value = resolvedColor(theme, tokens, name, side);
       return value === undefined ? undefined : readColor(value);
     };
-    return CONTRAST_PAIRS.flatMap(({ text, background }) => {
-      const foreground = colorOf(text);
+    return pairs.flatMap(({ foreground, background, kind }) => {
+      const front = colorOf(foreground);
       const behind = colorOf(background);
-      if (foreground === undefined || behind === undefined) {
+      if (front === undefined || behind === undefined) {
         return [];
       }
-      const ratio = contrastRatio(foreground, behind);
-      return ratio < minimum ? [{ side, text, background, ratio }] : [];
+      const ratio = contrastRatio(front, behind);
+      const minimum = CONTRAST_LEVELS[level][kind];
+      return ratio < minimum
+        ? [{ side, foreground, background, ratio, minimum }]
+        : [];
     });
   });
 }
