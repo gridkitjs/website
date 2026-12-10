@@ -23,7 +23,8 @@ from.
 
 ## Categories
 
-The docs sidebar lists its packages under a heading per part of GridKit,
+The docs and changelog sidebars list their packages under a heading per
+part of GridKit,
 "Grid" then "Forms": each package's `category` in `lib/packages.ts`,
 in `PACKAGE_CATEGORIES` order, split by `groupByCategory`. A heading is a
 `SidebarCategory`, a labelled group, so the tab order and a screen reader

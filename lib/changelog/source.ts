@@ -3,7 +3,7 @@ import { cache } from "react";
 import { fetchRawFile, isNotFound } from "@/lib/docs/github";
 import { getDocsManifest, type DocsManifest } from "@/lib/docs/manifest";
 import { npmPackageName } from "@/lib/packages/npm";
-import { PACKAGES } from "@/lib/packages";
+import { PACKAGES, type PackageCategory } from "@/lib/packages";
 
 export interface ChangelogVersion {
   version: string;
@@ -13,6 +13,7 @@ export interface ChangelogVersion {
 
 export interface ChangelogSection {
   slug: string;
+  category: PackageCategory;
   title: string;
   /** Path within the gridkit repo, for the edit link. */
   repoPath: string;
@@ -93,6 +94,7 @@ async function buildSection(
 
   return {
     slug: pkg.slug,
+    category: pkg.category,
     title: npmPackageName(pkg.slug),
     repoPath,
     lastModified: changelog.lastModified,
