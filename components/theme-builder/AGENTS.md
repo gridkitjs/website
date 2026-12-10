@@ -1,8 +1,9 @@
 # Theme builder (`components/theme-builder/`)
 
-The page at `/[locale]/theme-builder`: pick a preset, tune the grid's theme
-tokens on a live preview in light and dark, and copy or download
-`gridkit-theme.css`, the tokens you changed on `:root`. The route,
+The page at `/[locale]/theme-builder`: pick a preset, tune the theme tokens
+of the grid and the forms inputs on a live grid and form in light and dark,
+and copy or download `gridkit-theme.css`, the tokens you changed on
+`:root`. The route,
 `app/[locale]/theme-builder/page.tsx`, reads `@gridkitjs/theme-tailwind`'s
 `tokens.json`, `presets/index.json`, each preset file and the package
 version from `node_modules` at build time (`readThemePackage`), and hands
@@ -20,7 +21,9 @@ token `type` shows as a text field until it gets a control of its own.
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ThemeBuilder.tsx`                        | Holds the state, writes the theme file into a `<style>`, and lays out the preview, the controls and the output.                                      |
 | `useTheme.ts`                             | The theme, kept in the URL hash: read once the page hydrates, written back after a short pause.                                                      |
-| `ThemePreview.tsx`, `PreviewGrid.tsx`     | Two demo grids pinned with `.gridkit-light` and `.gridkit-dark`, with a part for nearly every token.                                                 |
+| `ThemePreview.tsx`                        | Two frames pinned with `.gridkit-light` and `.gridkit-dark`, each showing the grid, the form or both (a toggle), and the form's density (a toggle).  |
+| `PreviewGrid.tsx`                         | The demo grid, with a part for nearly every grid token.                                                                                              |
+| `PreviewForm.tsx`, `previewTicket.ts`     | The demo form, with a part for nearly every forms token, and its sample ticket and choices, which are data and not translated.                       |
 | `ControlPanel.tsx`                        | The sidebar: `PresetPicker`, `PaletteHelper`, and a `TokenGroup` per manifest group, with the Basic/Advanced and AA/AAA toggles.                     |
 | `TokenGroup.tsx`, `TokenControl.tsx`      | A group's heading, change count and reset; one token's name, description, changed marker, reset and field.                                           |
 | `ColorControl.tsx`                        | A colour token: a swatch and text field per palette, oklch sliders (`fields/OklchSliders.tsx`), and its contrast warnings.                           |

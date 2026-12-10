@@ -8,11 +8,68 @@
     "mode": "Palette",
     "light": "Light",
     "dark": "Dark",
+    "view": "Show",
+    "views": {
+      "grid": "Grid",
+      "form": "Form",
+      "both": "Both"
+    },
+    "density": "Form density",
+    "densities": {
+      "compact": "Compact",
+      "standard": "Standard",
+      "comfortable": "Comfortable"
+    },
     "gridLabel": {
       "light": "Tickets, light palette",
       "dark": "Tickets, dark palette"
     },
-    "toolbarLabel": "Ticket tools"
+    "toolbarLabel": "Ticket tools",
+    "form": {
+      "label": {
+        "light": "Ticket, light palette",
+        "dark": "Ticket, dark palette"
+      },
+      "ticket": {
+        "title": "Ticket",
+        "description": "What needs doing, and who does it."
+      },
+      "name": "Name",
+      "nameHelp": "Shown in the ticket list and in every email about the ticket.",
+      "region": "Region",
+      "assignee": "Assignee",
+      "status": "Status",
+      "priority": "Priority",
+      "labels": "Labels",
+      "notes": "Notes",
+      "notesDescription": "Shown to the engineer on site.",
+      "schedule": {
+        "title": "Cost and schedule"
+      },
+      "amount": "Amount",
+      "amountSuffix": "excl. VAT",
+      "amountWarning": "Over the approval limit of 2,000.",
+      "due": "Due date",
+      "dueInfo": "Two working days after the visit.",
+      "visit": "Visit window",
+      "assetTag": "Asset tag",
+      "assetFound": "Found in the asset register.",
+      "attachments": "Attachments",
+      "customer": {
+        "title": "Customer"
+      },
+      "company": "Company",
+      "email": "Email",
+      "emailError": "Enter an email address with an @.",
+      "accountManager": "Account manager",
+      "customerNumber": "Customer number",
+      "notifications": {
+        "title": "Notifications"
+      },
+      "updates": "Updates",
+      "updatesLabel": "Email the customer when the status changes",
+      "urgent": "Urgent"
+    }
   },
   "controls": {
     "label": "Theme controls",
