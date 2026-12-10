@@ -1,6 +1,6 @@
 # Live examples (`components/live-examples/`)
 
-**Live examples** mount a real `DataGrid` inside a frame with Preview and
+**Live examples** mount a real `DataGrid` or form inside a frame with Preview and
 Code tabs, Reset and "Open in StackBlitz". Keep one example per
 interaction being demonstrated (sorting, resizing, selection, …) rather
 than one large kitchen-sink grid; the doc page picks the example that
@@ -15,8 +15,8 @@ theme toggle and pins its own wrapper with the grid's
 ## One file each
 
 `components/live-examples/<area>/<Name>.example.tsx`, `<area>` one of
-`grid`, `columns`, `rows`, `selection`, `data`. It starts with
-`"use client"`, exports a component named `<Name>` (PascalCase, by
+`grid`, `columns`, `rows`, `selection`, `data`, or `forms` for the forms
+inputs. It starts with `"use client"`, exports a component named `<Name>` (PascalCase, by
 convention ending in `Example`), and exports `meta: ExampleMeta`
 (`components/live-examples/meta.ts`): `id` (unique kebab-case), `title`,
 `description` (one sentence on what to try), optional `minHeight` (px, the
@@ -25,9 +25,13 @@ example's rendered height, reserved until it mounts) and optional
 one built from the source). `meta` values must be literals: the generator
 reads them from the source text. Data comes from `fixtures.ts`
 (`deploymentRows`, five rows; `makeRows(n)`, any number of deterministic
-rows; `mockLoadMore(page, size)`, a paged loader with a fixed delay); never
-`Math.random` or `Date`, so server and client agree. Controls live inside
-the example (`blockJS` allows no props).
+rows; `mockLoadMore(page, size)`, a paged loader with a fixed delay), and
+for the forms examples from `formFixtures.ts` (`countryOptions`,
+`customers`); never `Math.random` or `Date`, so server and client agree. A
+forms example gives its `Form` a fixed `locale` (or one the example's own
+control picks), so the server and the browser format numbers and dates
+alike, and keeps its values uncontrolled where it can, so they can be
+tried. Controls live inside the example (`blockJS` allows no props).
 
 ## Generated sources
 

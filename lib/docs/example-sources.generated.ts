@@ -11,6 +11,12 @@ import { FilterMenuExample } from "@/components/live-examples/columns/FilterMenu
 import { ClipboardExample } from "@/components/live-examples/data/ClipboardExample.example";
 import { ExportExample } from "@/components/live-examples/data/ExportExample.example";
 import { StatePersistenceExample } from "@/components/live-examples/data/StatePersistenceExample.example";
+import { DateRangePresetsExample } from "@/components/live-examples/forms/DateRangePresetsExample.example";
+import { FormEventsExample } from "@/components/live-examples/forms/FormEventsExample.example";
+import { LookupGridExample } from "@/components/live-examples/forms/LookupGridExample.example";
+import { NumberLocaleExample } from "@/components/live-examples/forms/NumberLocaleExample.example";
+import { SelectSearchExample } from "@/components/live-examples/forms/SelectSearchExample.example";
+import { TextInputExample } from "@/components/live-examples/forms/TextInputExample.example";
 import { ContextMenuExample } from "@/components/live-examples/grid/ContextMenuExample.example";
 import { DarkModeExample } from "@/components/live-examples/grid/DarkModeExample.example";
 import { DataGridBasicExample } from "@/components/live-examples/grid/DataGridBasicExample.example";
@@ -869,6 +875,403 @@ export function StatePersistenceExample() {
     localFiles: ["fixtures.ts"],
     dependencies: {
       "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
+      react: "19.2.4",
+      "react-dom": "19.2.4",
+    },
+  },
+  DateRangePresetsExample: {
+    Component: DateRangePresetsExample,
+    meta: {
+      id: "date-range-presets",
+      title: "A date range with presets",
+      description:
+        "Open the calendar to pick two days or choose a preset beside it, or type either end; the span shows after the dates.",
+      minHeight: 118,
+    },
+    fileName: "DateRangePresetsExample.tsx",
+    source: `import {
+  commonDatePresets,
+  DateRangeInput,
+  Field,
+  Form,
+  type DatePreset,
+  type DateRangeValue,
+} from "@gridkitjs/forms";
+
+const presets: readonly DatePreset<DateRangeValue>[] = [
+  ...commonDatePresets,
+  {
+    id: "q1-2026",
+    label: "Q1 2026",
+    value: { start: "2026-01-01", end: "2026-04-01" },
+  },
+];
+
+export function DateRangePresetsExample() {
+  return (
+    <Form
+      aria-label="Report"
+      locale="en-US"
+      className="max-w-md"
+      onSubmit={(event) => {
+        event.preventDefault();
+      }}
+    >
+      <Field label="Report period" description="Pick, choose a preset or type">
+        <DateRangeInput
+          name="period"
+          presets={presets}
+          defaultValue={{ start: "2026-03-02", end: "2026-03-14" }}
+          showSpan
+          clearable
+        />
+      </Field>
+    </Form>
+  );
+}
+`,
+    localFiles: [],
+    dependencies: {
+      "@gridkitjs/forms": "^0.1.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
+      react: "19.2.4",
+      "react-dom": "19.2.4",
+    },
+  },
+  FormEventsExample: {
+    Component: FormEventsExample,
+    meta: {
+      id: "form-events",
+      title: "onInput, onChange and onCommit",
+      description:
+        "Type into the box: every edit logs onInput, a new number logs onChange, and Enter or leaving logs onCommit.",
+      minHeight: 230,
+    },
+    fileName: "FormEventsExample.tsx",
+    source: `import { Field, Form, NumberInput } from "@gridkitjs/forms";
+import { EventLog, useEventLog } from "./EventLog";
+
+export function FormEventsExample() {
+  const { entries, record } = useEventLog(8);
+
+  return (
+    <div className="max-w-md">
+      <Form
+        aria-label="Discount"
+        locale="en-US"
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <Field
+          label="Discount"
+          description="A trailing zero fires onInput, not onChange"
+        >
+          <NumberInput
+            name="discount"
+            defaultValue={1.5}
+            min={0}
+            onInput={({ text }) => {
+              record(\`onInput — text "\${text}"\`);
+            }}
+            onChange={({ previousValue, value, source }) => {
+              record(
+                \`onChange — \${String(previousValue)} to \${String(value)} (\${source})\`,
+              );
+            }}
+            onCommit={({ value, changed, trigger }) => {
+              record(
+                \`onCommit — \${String(value)} by \${trigger}\${changed ? "" : ", unchanged"}\`,
+              );
+            }}
+          />
+        </Field>
+      </Form>
+      <EventLog
+        entries={entries}
+        emptyText="Type into the box above to see its events fire."
+      />
+    </div>
+  );
+}
+`,
+    localFiles: ["EventLog.tsx"],
+    dependencies: {
+      "@gridkitjs/forms": "^0.1.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
+      react: "19.2.4",
+      "react-dom": "19.2.4",
+    },
+  },
+  LookupGridExample: {
+    Component: LookupGridExample,
+    meta: {
+      id: "lookup-grid",
+      title: "A lookup with a grid",
+      description:
+        "Type a code such as C-0004 and press Enter, or type part of a name to compare customers in the dropdown grid; F4 or the search button opens the picker.",
+      minHeight: 109,
+    },
+    fileName: "LookupGridExample.tsx",
+    source: `import { Field, Form } from "@gridkitjs/forms";
+import {
+  Lookup,
+  type LookupOption,
+  type LookupPicker,
+} from "@gridkitjs/forms-lookup";
+import type { ColumnDefinition } from "@gridkitjs/react";
+import { customers, type Customer } from "./formFixtures";
+
+function toOption(customer: Customer): LookupOption<number, Customer> {
+  return {
+    value: customer.id,
+    label: customer.code,
+    description: customer.name,
+    columns: { city: customer.city },
+    data: customer,
+  };
+}
+
+const options = customers.map(toOption);
+
+const columns: readonly ColumnDefinition<Customer>[] = [
+  { field: "code", label: "Code", width: 100 },
+  { field: "name", label: "Name", width: 240 },
+  { field: "city", label: "City", width: 120 },
+  { field: "country", label: "Country", width: 100 },
+];
+
+const picker: LookupPicker<number, Customer> = {
+  rows: customers,
+  toOption,
+  columns,
+};
+
+export function LookupGridExample() {
+  return (
+    <Form
+      aria-label="Invoice"
+      locale="en-US"
+      className="max-w-xl"
+      onSubmit={(event) => {
+        event.preventDefault();
+      }}
+    >
+      <Field label="Customer">
+        <Lookup
+          name="customer"
+          options={options}
+          defaultValue={1}
+          dropdown="grid"
+          picker={picker}
+          descriptions={[
+            { id: "description", label: "Name" },
+            { id: "city", label: "City", width: "8rem" },
+          ]}
+        />
+      </Field>
+    </Form>
+  );
+}
+`,
+    localFiles: ["formFixtures.ts"],
+    dependencies: {
+      "@gridkitjs/forms": "^0.1.0",
+      "@gridkitjs/forms-lookup": "^0.1.0",
+      "@gridkitjs/react": "^0.21.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
+      react: "19.2.4",
+      "react-dom": "19.2.4",
+    },
+  },
+  NumberLocaleExample: {
+    Component: NumberLocaleExample,
+    meta: {
+      id: "number-locale",
+      title: "Numbers in a locale, with a currency",
+      description:
+        "Switch the locale and watch the same numbers regroup; type or paste into a box, then leave it to see the value formatted.",
+      minHeight: 282,
+    },
+    fileName: "NumberLocaleExample.tsx",
+    source: `import { useState } from "react";
+import {
+  Field,
+  Form,
+  NumberInput,
+  ToggleGroup,
+  type ChoiceOption,
+} from "@gridkitjs/forms";
+
+type Locale = "en-US" | "de-DE" | "ja-JP";
+
+const locales: readonly ChoiceOption<Locale>[] = [
+  { value: "en-US", label: "English (US)" },
+  { value: "de-DE", label: "Deutsch" },
+  { value: "ja-JP", label: "日本語" },
+];
+
+/** Each locale's currency, so the price shows the decimals its currency has. */
+const currencies: Record<Locale, string> = {
+  "en-US": "USD",
+  "de-DE": "EUR",
+  "ja-JP": "JPY",
+};
+
+export function NumberLocaleExample() {
+  const [locale, setLocale] = useState<Locale>("de-DE");
+
+  return (
+    <div className="max-w-md space-y-6">
+      <Field label="Locale" necessityIndicator="none">
+        <ToggleGroup
+          appearance="segmented"
+          options={locales}
+          value={locale}
+          required
+          onChange={({ value }) => {
+            if (value !== null) setLocale(value);
+          }}
+        />
+      </Field>
+      <Form
+        aria-label="Order line"
+        locale={locale}
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <Field label="Quantity">
+          <NumberInput
+            name="quantity"
+            defaultValue={1250}
+            integer
+            min={0}
+            stepper="end"
+          />
+        </Field>
+        <Field label="Unit price" description={currencies[locale]}>
+          <NumberInput
+            name="price"
+            defaultValue={1234.5}
+            currency={currencies[locale]}
+            min={0}
+          />
+        </Field>
+      </Form>
+    </div>
+  );
+}
+`,
+    localFiles: [],
+    dependencies: {
+      "@gridkitjs/forms": "^0.1.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
+      react: "19.2.4",
+      "react-dom": "19.2.4",
+    },
+  },
+  SelectSearchExample: {
+    Component: SelectSearchExample,
+    meta: {
+      id: "select-search",
+      title: "Searchable and multiple selects",
+      description:
+        "Type part of a name (or a keyword such as Deutschland) to filter; in the second select, tick several countries and remove one by its chip.",
+      minHeight: 196,
+    },
+    fileName: "SelectSearchExample.tsx",
+    source: `import { Field, Form, Select } from "@gridkitjs/forms";
+import { countryOptions } from "./formFixtures";
+
+export function SelectSearchExample() {
+  return (
+    <Form
+      aria-label="Shipping"
+      locale="en-US"
+      className="max-w-md"
+      onSubmit={(event) => {
+        event.preventDefault();
+      }}
+    >
+      <Field label="Ship from">
+        <Select
+          name="origin"
+          options={countryOptions}
+          defaultValue="fr"
+          searchable
+          clearable
+        />
+      </Field>
+      <Field label="Ship to" description="Choose up to five">
+        <Select
+          name="destinations"
+          options={countryOptions}
+          defaultValue={["de", "jp"]}
+          multiple
+          searchable
+          maxCount={5}
+        />
+      </Field>
+    </Form>
+  );
+}
+`,
+    localFiles: ["formFixtures.ts"],
+    dependencies: {
+      "@gridkitjs/forms": "^0.1.0",
+      "@gridkitjs/theme-tailwind": "^0.16.0",
+      react: "19.2.4",
+      "react-dom": "19.2.4",
+    },
+  },
+  TextInputExample: {
+    Component: TextInputExample,
+    meta: {
+      id: "text-input",
+      title: "Single-line and multiline text",
+      description:
+        "Type past the title's limit, clear it with the button, and write a few lines of notes to watch the box grow.",
+      minHeight: 248,
+    },
+    fileName: "TextInputExample.tsx",
+    source: `import { Field, Form, TextInput } from "@gridkitjs/forms";
+
+export function TextInputExample() {
+  return (
+    <Form
+      aria-label="Ticket"
+      locale="en-US"
+      className="max-w-md"
+      onSubmit={(event) => {
+        event.preventDefault();
+      }}
+    >
+      <Field label="Title" description="Up to 40 characters" required>
+        <TextInput
+          name="title"
+          defaultValue="Checkout fails on the last step"
+          maxLength={40}
+          clearable
+        />
+      </Field>
+      <Field label="Notes">
+        <TextInput
+          name="notes"
+          multiline
+          minRows={2}
+          maxRows={6}
+          placeholder="What happened, and when?"
+        />
+      </Field>
+    </Form>
+  );
+}
+`,
+    localFiles: [],
+    dependencies: {
+      "@gridkitjs/forms": "^0.1.0",
       "@gridkitjs/theme-tailwind": "^0.16.0",
       react: "19.2.4",
       "react-dom": "19.2.4",
@@ -2122,13 +2525,18 @@ export function useEventLog(limit = 6) {
   return { entries, record };
 }
 
-export function EventLog({ entries }: { entries: readonly string[] }) {
+export function EventLog({
+  entries,
+  emptyText = "Interact with the grid above to see its callbacks fire.",
+}: {
+  entries: readonly string[];
+  /** What the log says before anything has fired. */
+  emptyText?: string;
+}) {
   return (
     <ol className="border-site-line rounded-site mt-4 min-h-24 space-y-1 border p-3 text-xs">
       {entries.length === 0 ? (
-        <li className="text-site-ink-muted">
-          Interact with the grid above to see its callbacks fire.
-        </li>
+        <li className="text-site-ink-muted">{emptyText}</li>
       ) : (
         entries.map((entry, index) => (
           <li key={\`\${entry}-\${String(index)}\`}>
@@ -2238,5 +2646,92 @@ export async function mockLoadMore(
   );
   return { rows, hasMore: end < MOCK_TOTAL_ROWS };
 }
+`,
+  "formFixtures.ts": `import type { ChoiceOption } from "@gridkitjs/forms";
+
+/** Countries for the select examples, grouped by continent. */
+export const countryOptions: readonly ChoiceOption<string>[] = [
+  { value: "at", label: "Austria", group: "Europe" },
+  { value: "fr", label: "France", group: "Europe" },
+  { value: "de", label: "Germany", group: "Europe", keywords: ["Deutschland"] },
+  { value: "it", label: "Italy", group: "Europe", keywords: ["Italia"] },
+  { value: "mk", label: "North Macedonia", group: "Europe" },
+  { value: "es", label: "Spain", group: "Europe", keywords: ["España"] },
+  { value: "br", label: "Brazil", group: "Americas" },
+  { value: "ca", label: "Canada", group: "Americas" },
+  { value: "mx", label: "Mexico", group: "Americas" },
+  { value: "us", label: "United States", group: "Americas" },
+  { value: "in", label: "India", group: "Asia" },
+  { value: "jp", label: "Japan", group: "Asia", keywords: ["Nippon"] },
+  { value: "kr", label: "South Korea", group: "Asia" },
+];
+
+export interface Customer {
+  id: number;
+  code: string;
+  name: string;
+  city: string;
+  country: string;
+}
+
+/** Customers for the lookup example: a code to type, a name to search. */
+export const customers: readonly Customer[] = [
+  {
+    id: 1,
+    code: "C-0001",
+    name: "Acme Trading Ltd",
+    city: "Skopje",
+    country: "MK",
+  },
+  {
+    id: 2,
+    code: "C-0002",
+    name: "Balkan Foods LLC",
+    city: "Bitola",
+    country: "MK",
+  },
+  {
+    id: 3,
+    code: "C-0003",
+    name: "Cedar Imports DOO",
+    city: "Ohrid",
+    country: "MK",
+  },
+  {
+    id: 4,
+    code: "C-0004",
+    name: "Danube Logistics GmbH",
+    city: "Vienna",
+    country: "AT",
+  },
+  {
+    id: 5,
+    code: "C-0005",
+    name: "Elbe Machinery AG",
+    city: "Hamburg",
+    country: "DE",
+  },
+  {
+    id: 6,
+    code: "C-0006",
+    name: "Fjord Seafood AS",
+    city: "Bergen",
+    country: "NO",
+  },
+  {
+    id: 7,
+    code: "C-0007",
+    name: "Garonne Wines SARL",
+    city: "Bordeaux",
+    country: "FR",
+  },
+  {
+    id: 8,
+    code: "C-0008",
+    name: "Hudson Office Supply Inc",
+    city: "Albany",
+    country: "US",
+  },
+];
 `,
 };
