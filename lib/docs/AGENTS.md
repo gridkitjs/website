@@ -99,8 +99,8 @@ section.
 
 - Package versions and release dates come from the npm registry, not the
   manifest: `lib/packages/npm.ts` fetches
-  `registry.npmjs.org/@gridkitjs/<pkg>` for each package (5 requests, no
-  auth), tagged `pkg-freshness` with a 1-hour fallback, for the changelog
+  `registry.npmjs.org/@gridkitjs/<pkg>` for each package in `PACKAGES`
+  (one request each, no auth), tagged `pkg-freshness` with a 1-hour fallback, for the changelog
   pages, the changelog index and the docs sidebar. A registry failure is
   logged and the page renders without the version rather than failing.
 - `main` takes released `@gridkitjs/*` versions only, as caret ranges,

@@ -81,9 +81,15 @@
       "react": "The DataGrid component: draws the core and attaches the browser behaviours.",
       "core": "Framework-agnostic grid logic: state, view, actions and export, tested without a DOM.",
       "dom": "Browser behaviours any renderer reuses: gestures, focus, observers and overlays.",
-      "theme-tailwind": "The grid stylesheet: palette tokens, dark mode and the styles for every part.",
-      "theme-css": "The grid stylesheet in plain CSS, for apps without Tailwind: palette tokens, dark mode and every part's styles.",
-      "export-xlsx": "An Excel writer for the export menu, with typed cells and grouped outlines."
+      "theme-tailwind": "The stylesheet for the grid and the form inputs: palette tokens, dark mode and the styles for every part.",
+      "theme-css": "The same stylesheet in plain CSS, for apps without Tailwind: palette tokens, dark mode and every part's styles.",
+      "export-xlsx": "An Excel writer for the export menu, with typed cells and grouped outlines.",
+      "forms": "Form inputs and form structure for React, themed like the grid: text, numbers, dates, ranges and choices.",
+      "forms-core": "Framework-free form-input logic: values, events, parsing, validation and messages, tested without a DOM.",
+      "forms-dom": "Browser behaviours for form inputs: text entry, stepping, toggles, list boxes and Enter navigation.",
+      "forms-lookup": "The lookup input: a typed code resolved to a record, with a grid to pick from.",
+      "forms-react-hook-form": "Binds the form inputs to react-hook-form.",
+      "forms-tanstack-form": "Binds the form inputs to TanStack Form."
     }
   },
   "story": {
