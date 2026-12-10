@@ -20,7 +20,7 @@ function isValidSignature(
 /** How far a request's `ts` may be from now before it's treated as a replay. */
 const MAX_CLOCK_SKEW_SECONDS = 5 * 60;
 
-/** The body gridkit's revalidate-docs Action signs and posts. */
+/** The body gridkit's docs-preview workflow signs and posts. */
 interface RevalidationPayload {
   ref: string;
   sha: string;
@@ -46,12 +46,13 @@ function isFresh(ts: number): boolean {
 }
 
 /**
- * Called by the `gridkit` repo's `revalidate-docs` GitHub Action after it
- * publishes a new docs manifest, so docs and changelog edits go live without
- * a website redeploy. Verifies an HMAC-SHA256 signature over the raw body
- * rather than trusting the caller, so this endpoint can't be used to spam
- * cache invalidation from the public internet, and rejects a signed body
- * whose `ts` is more than five minutes off, so a captured request can't be
+ * Called by the `gridkit` repo's `docs-preview` workflow, from a daily
+ * scheduled run, when it has published a new docs manifest to the branch the
+ * next site reads, so docs and changelog edits go live without a website
+ * redeploy. Verifies an HMAC-SHA256 signature over the raw body rather than
+ * trusting the caller, so this endpoint can't be used to spam cache
+ * invalidation from the public internet, and rejects a signed body whose
+ * `ts` is more than five minutes off, so a captured request can't be
  * replayed later.
  */
 export async function POST(request: Request) {

@@ -9,12 +9,13 @@ section.
 
 ## The manifest
 
-- `gridkit`'s `revalidate-docs` GitHub Action runs on every push to `main`
+- `gridkit`'s `docs-preview` workflow runs on every push to `main`
   touching `packages/*/docs/**`, `packages/*/CHANGELOG.md` or
   `packages/*/package.json`. It builds `docs-manifest.json` (every page's
   frontmatter, every `_meta.json`, every page and changelog as its body or
   the git blob SHA to fetch it by, and each file's last commit date) and
-  commits it to the orphan `docs-meta` branch.
+  commits it to the orphan `docs-meta-next` branch, the next site's.
+  gridkit's release workflow commits production's to `docs-meta`.
 - `lib/docs/manifest.ts` fetches that file in **one request**, through the
   GitHub contents API (`lib/docs/github.ts`) with the raw media type. The
   first of these that is set picks where it reads (see `.env.example`):
@@ -33,10 +34,14 @@ section.
   commit. The build logs the source it read
   (`[docs] Reading docs-manifest.json at <ref>`), once per worker.
 
-- The fetch goes through Next's `fetch` cache. At a commit SHA it is cached
-  without expiry or tag, since that content can't change and a new pin is a
-  new URL; at a branch it is tagged `docs-content`, with a 1-hour
-  time-based fallback. The API isn't behind a CDN, unlike
+- The fetch goes through Next's `fetch` cache without expiry, so no page
+  inherits a revalidation interval from it. At a commit SHA it is
+  untagged, since that content can't change and a new pin is a new URL; at
+  a branch it is tagged `docs-content` and changes only through the
+  webhook below. Vercel keeps the fetch cache across deployments, so don't
+  count on a redeploy of the next site to refresh its docs. Locally the
+  cache lives in `.next/cache/fetch-cache`: delete it to read a newer
+  manifest at a branch. The API isn't behind a CDN, unlike
   raw.githubusercontent.com, so a refetch right after a push can't cache
   the previous revision. The docs tree, the changelog and the footer's
   "Docs synced" line all read it. `cacheComponents` is off, so this is the
@@ -63,17 +68,20 @@ section.
   raw.githubusercontent.com, ~57 requests per render and no last-updated
   dates. The fallback is temporary; remove it once the manifest has been
   live for a while.
-- `app/api/revalidate-docs` is the on-demand hook: after publishing the
-  manifest, the Action POSTs `{ ref, sha, manifestSha, ts }` here,
-  HMAC-SHA256-signed in `X-Hub-Signature-256` with `DOCS_REVALIDATE_SECRET`
-  (which must match on both sides). A request whose `ts` (Unix seconds) is
-  more than five minutes from the server's clock gets a 401, so a captured
-  request can't be replayed; the Action's retries resend the same `ts`, so
-  they must land inside that window too. A valid one calls
-  `revalidateTag("docs-content", { expire: 0 })`, so a doc or changelog
-  edit goes live without redeploying this site. That serves a site reading
-  a branch, the next site; production reads a pinned commit, whose content
-  only changes with a deploy of a new `gridkit.json`.
+- `app/api/revalidate-docs` is the on-demand hook: gridkit's
+  `docs-preview` workflow POSTs `{ ref, sha, manifestSha, ts }` here from a
+  daily scheduled run when `docs-meta-next` has a new commit (or at once,
+  when run by hand on `main`), HMAC-SHA256-signed in
+  `X-Hub-Signature-256` with `DOCS_REVALIDATE_SECRET` (which must match on
+  both sides). A request whose `ts` (Unix seconds) is more than five
+  minutes from the server's clock gets a 401, so a captured request can't
+  be replayed; the Action's retries resend the same `ts`, so they must land
+  inside that window too. A valid one calls
+  `revalidateTag("docs-content", { expire: 0 })`: the manifest is fetched
+  again, then only the bodies whose blob SHA changed, and each page renders
+  again on its next visit. So a doc or changelog edit reaches the next site
+  within a day without redeploying it. Production reads a pinned commit,
+  whose content only changes with a deploy of a new `gridkit.json`.
 - `scripts/check-manifest-tags.mjs` holds the manifest to the
   [component map](#the-mdx-component-map). It reads the manifest the build
   reads, by the same precedence and with the index's page bodies

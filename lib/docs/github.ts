@@ -4,14 +4,13 @@ import "server-only";
  * Docs content is authored in the `gridkit` monorepo (packages/*\/docs) and
  * fetched from GitHub rather than bundled into this site, so editors can
  * update docs without a website redeploy. Every request here goes through
- * Next's fetch cache — see `DOCS_CACHE_TAG` for the on-demand revalidation
- * hook and `DOCS_CACHE_SECONDS` for the time-based fallback. A file read at
- * a commit SHA or a blob read by its SHA goes without both, because its
- * content can never change.
+ * Next's fetch cache without expiry, so no page inherits a revalidation
+ * interval from it. A read at a branch carries `DOCS_CACHE_TAG`, which the
+ * on-demand revalidation hook busts; a file read at a commit SHA or a blob
+ * read by its SHA goes without, because its content can never change.
  */
 
 export const DOCS_CACHE_TAG = "docs-content";
-const DOCS_CACHE_SECONDS = 60 * 60;
 
 const OWNER = process.env.DOCS_GITHUB_OWNER ?? "gridkitjs";
 const REPO = process.env.DOCS_GITHUB_REPO ?? "gridkitjs";
@@ -57,9 +56,9 @@ export interface GithubFetchOptions {
 
 interface CacheOptions {
   /**
-   * The response can never change, so it's cached without the time-based
-   * fallback and without `DOCS_CACHE_TAG`: the webhook has nothing to
-   * refetch. Next caches only 200 responses, so a failure is still retried.
+   * The response can never change, so it's left out of `DOCS_CACHE_TAG`: the
+   * webhook has nothing to refetch. Next caches only 200 responses, so a
+   * failure is still retried.
    */
   immutable?: boolean;
 }
@@ -84,9 +83,7 @@ async function fetchFromGithub(
 ): Promise<Response> {
   const res = await fetch(url, {
     headers: githubHeaders(accept),
-    next: immutable
-      ? { revalidate: false }
-      : { revalidate: DOCS_CACHE_SECONDS, tags: [DOCS_CACHE_TAG] },
+    next: { revalidate: false, tags: immutable ? [] : [DOCS_CACHE_TAG] },
   });
   if (res.status === 404 && notFoundExpected) {
     throw new GithubFetchError(resource, res.status);
