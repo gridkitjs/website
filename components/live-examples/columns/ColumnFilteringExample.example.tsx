@@ -42,42 +42,53 @@ const choices: readonly FilterChoice[] = [
   {
     label: "Text",
     // `%` is a wildcard: contains "7".
-    filter: [{ columnId: "Name", query: "%7%" }],
-    snippet: `[{ columnId: "Name", query: "%7%" }]`,
+    filter: [{ kind: "text", columnId: "Name", query: "%7%" }],
+    snippet: `[{ kind: "text", columnId: "Name", query: "%7%" }]`,
   },
   {
     label: "Value",
     // Strict equality, against a column whose type agrees with the value.
-    filter: [{ columnId: "Id", value: 12 }],
-    snippet: `[{ columnId: "Id", value: 12 }]`,
+    filter: [{ kind: "value", columnId: "Id", value: 12 }],
+    snippet: `[{ kind: "value", columnId: "Id", value: 12 }]`,
   },
   {
     label: "Operator",
-    filter: [{ columnId: "Amount", operator: "between", value: [500, 1000] }],
-    snippet: `[{ columnId: "Amount", operator: "between", value: [500, 1000] }]`,
+    filter: [
+      {
+        kind: "operator",
+        columnId: "Amount",
+        operator: "between",
+        value: [500, 1000],
+      },
+    ],
+    snippet: `[{ kind: "operator", columnId: "Amount", operator: "between", value: [500, 1000] }]`,
   },
   {
     label: "Predicate",
-    filter: [{ predicate: (_value, row) => row.Amount % 2 === 1 }],
-    snippet: `[{ predicate: (_value, row) => row.Amount % 2 === 1 }]`,
+    filter: [
+      { kind: "predicate", predicate: (_value, row) => row.Amount % 2 === 1 },
+    ],
+    snippet: `[{ kind: "predicate", predicate: (_value, row) => row.Amount % 2 === 1 }]`,
   },
   {
     label: "Group",
     // The top level always ANDs; a group is where OR comes in.
     filter: [
       {
+        kind: "group",
         combinator: "or",
         entries: [
-          { columnId: "Status", query: "Escalated" },
-          { columnId: "Region", query: "North" },
+          { kind: "text", columnId: "Status", query: "Escalated" },
+          { kind: "text", columnId: "Region", query: "North" },
         ],
       },
     ],
     snippet: `[{
+  kind: "group",
   combinator: "or",
   entries: [
-    { columnId: "Status", query: "Escalated" },
-    { columnId: "Region", query: "North" },
+    { kind: "text", columnId: "Status", query: "Escalated" },
+    { kind: "text", columnId: "Region", query: "North" },
   ],
 }]`,
   },
