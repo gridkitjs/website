@@ -31,7 +31,7 @@ jobs:
     steps:
       # An OAuth client limited to the `auth_keys` scope, joining as
       # `tag:ci`. The tag's ACL must allow reaching the server on port 8000.
-      - uses: tailscale/github-action@v3
+      - uses: tailscale/github-action@v4
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
