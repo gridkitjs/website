@@ -1,4 +1,4 @@
 {
   "$comment": "The gridkit docs-meta commit whose docs-manifest.json this site renders. The release workflow updates it; see lib/docs/AGENTS.md.",
-  "docsManifest": "29a048f5a1e67ea6d7ca2252e12370150bffcbdc"
+  "docsManifest": "08b41072479dcb9319da7713dddc7c871c5808cd"
 }
