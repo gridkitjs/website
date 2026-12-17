@@ -45,3 +45,18 @@ failed; the fix goes into `development` (see
 - [ ] **Commits and PR.** Conventional Commits, as under
       [Branches and commits](AGENTS.md#branches-and-commits); the PR
       description gives the end state and why it's needed.
+
+## Deploy
+
+Pushes to `main` and `development` deploy through Coolify on the home server
+(`main` is gridkitjs.com, `development` is next.gridkitjs.com).
+`.github/workflows/deploy.yml` joins Tailscale and calls the Coolify API,
+because Coolify's webhooks can't reach a private server. It needs these
+repository secrets:
+
+- `TS_OAUTH_CLIENT_ID` and `TS_OAUTH_SECRET`: a Tailscale OAuth client with the
+  `auth_keys` scope, owning `tag:ci`. The tailnet policy must let `tag:ci`
+  reach the server on port 8000.
+- `COOLIFY_DEPLOY_TOKEN`: a Coolify API token with the `deploy` ability only.
+
+Run the workflow by hand from the Actions tab to redeploy a branch.

@@ -1,0 +1,48 @@
+name: Deploy
+
+# Coolify runs on the home server, which is only reachable over Tailscale, so
+# its GitHub webhooks can't be used. This joins the tailnet and asks the
+# Coolify API to deploy instead:
+#   main        -> gridkitjs.com
+#   development -> next.gridkitjs.com
+# The Coolify tokens and the Tailscale OAuth client live in repository secrets;
+# see the Deploy section of CONTRIBUTING.md.
+on:
+  push:
+    branches: [main, development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy per branch at a time. A newer push replaces a queued older one;
+# Coolify builds the latest commit of the branch anyway.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      COOLIFY_URL: http://100.65.150.50:8000
+      # Coolify application UUIDs.
+      APP_UUID: ${{ github.ref_name == 'main' && 'hazimqlmiqlmkjzwzzt2c5ws' || 'wmbxg0hnib3bwipvbftjvgpb' }}
+    steps:
+      # An OAuth client limited to the `auth_keys` scope, joining as
+      # `tag:ci`. The tag's ACL must allow reaching the server on port 8000.
+      - uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Queue the Coolify deployment
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --max-time 30 --retry 3 --retry-delay 5 \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" \
+            --get --data-urlencode "uuid=$APP_UUID" \
+            "$COOLIFY_URL/api/v1/deploy"
